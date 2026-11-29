@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "Font de dades solars",
+          "pv_sensor": "Sensor d'energia fotovoltaica",
+          "rain_source": "Font de dades de pluja",
+          "rain_sensor": "Sensor de pluja",
+          "default_switch": "Interruptor de reg de la zona per defecte (opcional)",
+          "notify_targets": "Mòbils a avisar (opcional)"
+        },
+        "data_description": {
+          "solar_source": "La fan servir les zones que reguen segons l'energia solar. Si la canvies, s'esborren l'historial solar i els llindars.",
+          "pv_sensor": "Només per a plaques solars: un sensor amb l'energia total produïda (Wh, kWh o MWh). També serveixen els sensors que es reinicien cada dia.",
+          "rain_source": "La fan servir els límits de pluja. Open-Meteo dona una estimació d'un model meteorològic per a la ubicació de casa teva.",
+          "rain_sensor": "Només per al teu propi sensor de pluja: un sensor amb un total de pluja creixent (mm, cm o in). També serveixen els totals que es reinicien cada dia; els sensors d'intensitat de pluja no.",
+          "default_switch": "Tria un interruptor si la zona per defecte també ha de regar, amb la seva pròpia configuració, com qualsevol zona. Deixa-ho buit si només aporta configuració a altres zones. Per a diversos interruptors, selecciona un grup d'interruptors.",
+          "notify_targets": "Els errors apareixen sempre com a notificació a Home Assistant. Els mòbils que seleccionis aquí també els reben. Un mòbil surt a la llista quan l'aplicació de Home Assistant que té instal·lada té permís per enviar notificacions."
+        }
+      },
+      "reconfigure": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "Font de dades solars",
+          "pv_sensor": "Sensor d'energia fotovoltaica",
+          "rain_source": "Font de dades de pluja",
+          "rain_sensor": "Sensor de pluja",
+          "default_switch": "Interruptor de reg de la zona per defecte (opcional)",
+          "notify_targets": "Mòbils a avisar (opcional)"
+        },
+        "data_description": {
+          "solar_source": "La fan servir les zones que reguen segons l'energia solar. Si la canvies, s'esborren l'historial solar i els llindars.",
+          "pv_sensor": "Només per a plaques solars: un sensor amb l'energia total produïda (Wh, kWh o MWh). També serveixen els sensors que es reinicien cada dia.",
+          "rain_source": "La fan servir els límits de pluja. Open-Meteo dona una estimació d'un model meteorològic per a la ubicació de casa teva.",
+          "rain_sensor": "Només per al teu propi sensor de pluja: un sensor amb un total de pluja creixent (mm, cm o in). També serveixen els totals que es reinicien cada dia; els sensors d'intensitat de pluja no.",
+          "default_switch": "Tria un interruptor si la zona per defecte també ha de regar, amb la seva pròpia configuració, com qualsevol zona. Deixa-ho buit si només aporta configuració a altres zones. Per a diversos interruptors, selecciona un grup d'interruptors.",
+          "notify_targets": "Els errors apareixen sempre com a notificació a Home Assistant. Els mòbils que seleccionis aquí també els reben. Un mòbil surt a la llista quan l'aplicació de Home Assistant que té instal·lada té permís per enviar notificacions."
+        }
+      }
+    },
+    "error": {
+      "pv_sensor_required": "Selecciona el sensor d'energia fotovoltaica.",
+      "rain_sensor_required": "Selecciona el sensor de pluja.",
+      "switch_in_use": "Una zona ja fa servir aquest interruptor.",
+      "own_switch": "Tria l'interruptor del teu equip de reg, no un ajust d'Easy watering."
+    },
+    "abort": {
+      "reconfigure_successful": "Configuració desada.",
+      "single_instance_allowed": "Easy watering ja està configurat."
+    }
+  },
+  "config_subentries": {
+    "zone": {
+      "entry_type": "Zona de reg",
+      "initiate_flow": {
+        "user": "Afegeix una zona de reg",
+        "reconfigure": "Canvia la zona"
+      },
+      "step": {
+        "user": {
+          "title": "Afegeix una zona de reg",
+          "description": "Per regar una zona amb diversos interruptors, primer crea un grup: Configuració > Dispositius i serveis > Ajudants > Crea un ajudant > Grup > Grup d'interruptors. Deixa desactivada l'opció «Totes les entitats» i selecciona el grup a sota. Un grup no avisa si falla un sol interruptor. [Sobre els grups]({group_url}).",
+          "data": {
+            "name": "Nom de la zona",
+            "switch": "Interruptor de reg",
+            "use_default": "Fes servir la configuració de {default_name}"
+          },
+          "data_description": {
+            "switch": "L'interruptor que rega aquesta zona mentre està encès. Per a diversos interruptors, selecciona un grup d'interruptors (vegeu a dalt).",
+            "use_default": "Activat: la durada, l'inici, el final, la freqüència, el límit de pluja i «Rega sola» venen de {default_name} i segueixen els seus canvis. Després pots afegir desplaçaments per a l'hora d'inici, la durada, el límit de pluja i el llindar solar. Desactivat: la zona comença amb una còpia que pots canviar. Ho pots canviar en qualsevol moment. Una hora d'inici que avui ja ha passat comença demà."
+          }
+        },
+        "reconfigure": {
+          "title": "Canvia la zona",
+          "description": "Per regar una zona amb diversos interruptors, primer crea un grup: Configuració > Dispositius i serveis > Ajudants > Crea un ajudant > Grup > Grup d'interruptors. Deixa desactivada l'opció «Totes les entitats» i selecciona el grup a sota. Un grup no avisa si falla un sol interruptor. [Sobre els grups]({group_url}).",
+          "data": {
+            "name": "Nom de la zona",
+            "switch": "Interruptor de reg"
+          },
+          "data_description": {
+            "switch": "L'interruptor que rega aquesta zona mentre està encès. Per a diversos interruptors, selecciona un grup d'interruptors (vegeu a dalt)."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Escriu un nom.",
+        "switch_in_use": "Una altra zona ja fa servir aquest interruptor.",
+        "own_switch": "Tria l'interruptor del teu equip de reg, no un ajust d'Easy watering."
+      },
+      "abort": {
+        "reconfigure_successful": "Zona desada."
+      }
+    }
+  },
+  "selector": {
+    "solar_source": {
+      "options": {
+        "irradiance": "Irradiància solar integrada (Open-Meteo)",
+        "pv": "Les meves plaques solars (sensor d'energia)"
+      }
+    },
+    "rain_source": {
+      "options": {
+        "open_meteo": "Dades meteorològiques d'Open-Meteo",
+        "sensor": "El meu sensor de pluja"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Estat",
+        "state": {
+          "error": "Error",
+          "irrigating": "Regant",
+          "paused": "En pausa",
+          "queued": "En cua",
+          "scheduled": "Programat",
+          "skipped": "Omès",
+          "done": "Fet",
+          "waiting": "En espera"
+        }
+      },
+      "status_text": {
+        "name": "Detalls de l'estat"
+      },
+      "next_start": {
+        "name": "Pròxim inici"
+      },
+      "planned_end": {
+        "name": "Final previst"
+      },
+      "remaining": {
+        "name": "Temps restant"
+      },
+      "last_irrigation": {
+        "name": "Últim reg"
+      },
+      "last_delivered": {
+        "name": "Durada de l'últim reg"
+      },
+      "solar_needed": {
+        "name": "Energia solar que falta"
+      },
+      "days_since": {
+        "name": "Dies des de l'últim reg"
+      },
+      "rain": {
+        "name": "Pluja des de l'últim cicle"
+      },
+      "solar_today": {
+        "name": "Energia solar d'avui"
+      },
+      "rain_today": {
+        "name": "Pluja d'avui"
+      }
+    },
+    "number": {
+      "duration": {
+        "name": "Durada del reg"
+      },
+      "start_offset": {
+        "name": "Desplaçament de l'inici"
+      },
+      "every_n_days": {
+        "name": "Rega cada"
+      },
+      "solar_threshold": {
+        "name": "Llindar d'energia solar"
+      },
+      "max_days": {
+        "name": "Màxim de dies sense reg"
+      },
+      "rain_limit": {
+        "name": "Límit de pluja"
+      },
+      "adjust_start": {
+        "name": "Desplaçament: hora d'inici"
+      },
+      "adjust_duration": {
+        "name": "Desplaçament: durada"
+      },
+      "adjust_rain_limit": {
+        "name": "Desplaçament: límit de pluja"
+      },
+      "adjust_solar_threshold": {
+        "name": "Desplaçament: llindar solar"
+      }
+    },
+    "select": {
+      "start_mode": {
+        "name": "Mode d'inici",
+        "state": {
+          "fixed": "Hora fixa",
+          "sunrise": "Sortida del sol",
+          "sunset": "Posta de sol",
+          "solar_noon": "Migdia solar",
+          "solar_midnight": "Mitjanit solar"
+        }
+      },
+      "spacing_mode": {
+        "name": "Freqüència",
+        "state": {
+          "days": "Cada N dies",
+          "solar": "Energia solar"
+        }
+      }
+    },
+    "switch": {
+      "use_end_by": {
+        "name": "Fes servir hora límit"
+      },
+      "end_next_day": {
+        "name": "L'hora límit és de l'endemà"
+      },
+      "protect_duration": {
+        "name": "Protegeix la durada"
+      },
+      "run_alone": {
+        "name": "Rega sola"
+      },
+      "show_explanations": {
+        "name": "Mostra les explicacions al tauler"
+      },
+      "use_default": {
+        "name": "Fes servir la configuració de {default_name}"
+      }
+    },
+    "time": {
+      "start_time": {
+        "name": "Hora d'inici"
+      },
+      "end_by": {
+        "name": "Hora límit"
+      }
+    },
+    "datetime": {
+      "global_pause_until": {
+        "name": "Pausa totes les zones fins a"
+      },
+      "pause_until": {
+        "name": "Pausa fins a"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Rega ara"
+      },
+      "stop": {
+        "name": "Atura"
+      },
+      "skip_next": {
+        "name": "Salta"
+      }
+    }
+  },
+  "exceptions": {
+    "not_ready": {
+      "message": "Easy watering encara no està a punt."
+    },
+    "paused": {
+      "message": "No es pot regar ara: el reg està en pausa."
+    },
+    "busy": {
+      "message": "Aquesta zona ja està regant o fa cua."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "domain": "easy_watering",
+  "name": "Easy watering",
+  "after_dependencies": ["mobile_app", "recorder"],
+  "codeowners": ["@rogorvi"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "persistent_notification"],
+  "documentation": "https://github.com/rogorvi/ha-easy-watering",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/rogorvi/ha-easy-watering/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

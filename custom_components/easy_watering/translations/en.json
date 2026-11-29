@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "Solar data source",
+          "pv_sensor": "PV energy sensor",
+          "rain_source": "Rain data source",
+          "rain_sensor": "Rain sensor",
+          "default_switch": "Default zone irrigation switch (optional)",
+          "notify_targets": "Phones to notify (optional)"
+        },
+        "data_description": {
+          "solar_source": "Used by zones that irrigate based on solar energy. Changing it clears solar history and thresholds.",
+          "pv_sensor": "Only for solar panels: a sensor with the total energy produced (Wh, kWh or MWh). Daily-resetting sensors work too.",
+          "rain_source": "Used by rain limits. Open-Meteo gives a weather model estimate for your home location.",
+          "rain_sensor": "Only for your own rain sensor: a sensor with a growing rain total (mm, cm or in). Daily-resetting totals work too; rain rate sensors do not.",
+          "default_switch": "Choose a switch if the Default zone should also water, with its own settings, like any zone. Leave empty if it only provides settings to other zones. For several switches, select a switch group.",
+          "notify_targets": "Error messages always appear as a notification in Home Assistant. Phones selected here receive them too. A phone is listed when the Home Assistant app on it is allowed to send notifications."
+        }
+      },
+      "reconfigure": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "Solar data source",
+          "pv_sensor": "PV energy sensor",
+          "rain_source": "Rain data source",
+          "rain_sensor": "Rain sensor",
+          "default_switch": "Default zone irrigation switch (optional)",
+          "notify_targets": "Phones to notify (optional)"
+        },
+        "data_description": {
+          "solar_source": "Used by zones that irrigate based on solar energy. Changing it clears solar history and thresholds.",
+          "pv_sensor": "Only for solar panels: a sensor with the total energy produced (Wh, kWh or MWh). Daily-resetting sensors work too.",
+          "rain_source": "Used by rain limits. Open-Meteo gives a weather model estimate for your home location.",
+          "rain_sensor": "Only for your own rain sensor: a sensor with a growing rain total (mm, cm or in). Daily-resetting totals work too; rain rate sensors do not.",
+          "default_switch": "Choose a switch if the Default zone should also water, with its own settings, like any zone. Leave empty if it only provides settings to other zones. For several switches, select a switch group.",
+          "notify_targets": "Error messages always appear as a notification in Home Assistant. Phones selected here receive them too. A phone is listed when the Home Assistant app on it is allowed to send notifications."
+        }
+      }
+    },
+    "error": {
+      "pv_sensor_required": "Select the PV energy sensor.",
+      "rain_sensor_required": "Select the rain sensor.",
+      "switch_in_use": "A zone already uses this switch.",
+      "own_switch": "Choose the switch of your irrigation hardware, not an Easy watering setting."
+    },
+    "abort": {
+      "reconfigure_successful": "Settings saved.",
+      "single_instance_allowed": "Easy watering is already set up."
+    }
+  },
+  "config_subentries": {
+    "zone": {
+      "entry_type": "Irrigation zone",
+      "initiate_flow": {
+        "user": "Add irrigation zone",
+        "reconfigure": "Change zone"
+      },
+      "step": {
+        "user": {
+          "title": "Add irrigation zone",
+          "description": "To water one zone with several switches, first create a switch group: Settings > Devices & services > Helpers > Create helper > Group > Switch group. Leave \"All entities\" off, then select the group below. A group does not report a single switch that fails. [About groups]({group_url}).",
+          "data": {
+            "name": "Zone name",
+            "switch": "Irrigation switch",
+            "use_default": "Use {default_name} settings"
+          },
+          "data_description": {
+            "switch": "The switch that waters this zone while it is on. For several switches, select a switch group (see above).",
+            "use_default": "On: duration, start, end, frequency, rain limit and Run alone come from {default_name}, and follow its changes. You can then add offsets for the start time, duration, rain limit and solar threshold. Off: the zone starts with a copy of them that you can change. You can switch this at any time. A start time that has already passed today begins tomorrow."
+          }
+        },
+        "reconfigure": {
+          "title": "Change zone",
+          "description": "To water one zone with several switches, first create a switch group: Settings > Devices & services > Helpers > Create helper > Group > Switch group. Leave \"All entities\" off, then select the group below. A group does not report a single switch that fails. [About groups]({group_url}).",
+          "data": {
+            "name": "Zone name",
+            "switch": "Irrigation switch"
+          },
+          "data_description": {
+            "switch": "The switch that waters this zone while it is on. For several switches, select a switch group (see above)."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Enter a name.",
+        "switch_in_use": "Another zone already uses this switch.",
+        "own_switch": "Choose the switch of your irrigation hardware, not an Easy watering setting."
+      },
+      "abort": {
+        "reconfigure_successful": "Zone saved."
+      }
+    }
+  },
+  "selector": {
+    "solar_source": {
+      "options": {
+        "irradiance": "Built-in solar irradiance (Open-Meteo)",
+        "pv": "My solar panels (energy sensor)"
+      }
+    },
+    "rain_source": {
+      "options": {
+        "open_meteo": "Open-Meteo weather data",
+        "sensor": "My rain sensor"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "error": "Error",
+          "irrigating": "Irrigating",
+          "paused": "Paused",
+          "queued": "Queued",
+          "scheduled": "Scheduled",
+          "skipped": "Skipped",
+          "done": "Done",
+          "waiting": "Waiting"
+        }
+      },
+      "status_text": {
+        "name": "Status details"
+      },
+      "next_start": {
+        "name": "Next start"
+      },
+      "planned_end": {
+        "name": "Planned end"
+      },
+      "remaining": {
+        "name": "Time remaining"
+      },
+      "last_irrigation": {
+        "name": "Last irrigation"
+      },
+      "last_delivered": {
+        "name": "Last irrigation length"
+      },
+      "solar_needed": {
+        "name": "Solar energy still needed"
+      },
+      "days_since": {
+        "name": "Days since irrigation"
+      },
+      "rain": {
+        "name": "Rain since last cycle"
+      },
+      "solar_today": {
+        "name": "Solar energy today"
+      },
+      "rain_today": {
+        "name": "Rain today"
+      }
+    },
+    "number": {
+      "duration": {
+        "name": "Irrigation duration"
+      },
+      "start_offset": {
+        "name": "Start offset"
+      },
+      "every_n_days": {
+        "name": "Irrigate every"
+      },
+      "solar_threshold": {
+        "name": "Solar energy threshold"
+      },
+      "max_days": {
+        "name": "Maximum days without irrigation"
+      },
+      "rain_limit": {
+        "name": "Rain limit"
+      },
+      "adjust_start": {
+        "name": "Offset: start time"
+      },
+      "adjust_duration": {
+        "name": "Offset: duration"
+      },
+      "adjust_rain_limit": {
+        "name": "Offset: rain limit"
+      },
+      "adjust_solar_threshold": {
+        "name": "Offset: solar threshold"
+      }
+    },
+    "select": {
+      "start_mode": {
+        "name": "Start mode",
+        "state": {
+          "fixed": "Fixed time",
+          "sunrise": "Sunrise",
+          "sunset": "Sunset",
+          "solar_noon": "Solar noon",
+          "solar_midnight": "Solar midnight"
+        }
+      },
+      "spacing_mode": {
+        "name": "Day spacing",
+        "state": {
+          "days": "Every N days",
+          "solar": "Solar energy"
+        }
+      }
+    },
+    "switch": {
+      "use_end_by": {
+        "name": "Use end-by time"
+      },
+      "end_next_day": {
+        "name": "End-by is on the next day"
+      },
+      "protect_duration": {
+        "name": "Protect duration"
+      },
+      "run_alone": {
+        "name": "Run alone"
+      },
+      "show_explanations": {
+        "name": "Show dashboard explanations"
+      },
+      "use_default": {
+        "name": "Use {default_name} settings"
+      }
+    },
+    "time": {
+      "start_time": {
+        "name": "Start time"
+      },
+      "end_by": {
+        "name": "End by"
+      }
+    },
+    "datetime": {
+      "global_pause_until": {
+        "name": "Pause all zones until"
+      },
+      "pause_until": {
+        "name": "Pause until"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Run now"
+      },
+      "stop": {
+        "name": "Stop"
+      },
+      "skip_next": {
+        "name": "Skip next"
+      }
+    }
+  },
+  "exceptions": {
+    "not_ready": {
+      "message": "Easy watering is not ready yet."
+    },
+    "paused": {
+      "message": "Cannot run now: irrigation is paused."
+    },
+    "busy": {
+      "message": "This zone is already irrigating or queued."
+    }
+  }
+}

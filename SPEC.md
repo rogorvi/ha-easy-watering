@@ -1,0 +1,148 @@
+# Easy watering: specification
+
+Version 1.0.0. Date: 2026-11-29. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
+
+## 1. Goal
+A simple, configurable, UI-only Home Assistant custom integration (HACS) that schedules plant irrigation per zone and drives the irrigation switches itself. It aims to simulate the decisions a person takes when watering plants.
+
+## 2. Structure
+- One integration entry holds global settings. Each irrigation zone is a config subentry with its own device and entities.
+- "Zone" is used instead of "area" to avoid confusion with Home Assistant areas.
+
+## 3. Global inputs
+| Input | Notes |
+|---|---|
+| Pause until | datetime; a past value means not paused |
+| Rain source | one of: Open-Meteo precipitation (default) or a cumulative rain sensor (mm, cm, in); applies to all zones |
+| Default zone | present from installation; holds zone settings |
+| Default zone irrigation switch | optional; set in the integration setup |
+| Solar source | built-in irradiance (Open-Meteo, kWh/m2, default) or a cumulative PV energy sensor (kWh) |
+| Show dashboard explanations | switch, on by default; kept across restarts |
+| Phones to notify | optional, any number of Home Assistant Companion app notify entities; see section 9 |
+
+## 4. Zone inputs
+| Input | Default | Notes |
+|---|---|---|
+| Irrigation switch | required | HA switch entity; on = irrigating. Several switches: use a Home Assistant switch group |
+| Use default zone settings | on for new zones | takes all settings below except the switch and pauses from the default zone |
+| Rain limit | 0 (off) | mm |
+| Offsets (start time, duration, rain limit, solar threshold) | 0 | only for zones using the default settings; see 7b |
+| Duration | 30 min | required |
+| Start mode | fixed, 07:00 | fixed time, sunrise, sunset, solar noon, solar midnight |
+| Start offset | 0 min | positive or negative, all start modes |
+| End-by | none | optional clock time, plus "ends next day" toggle |
+| Protect duration | on | on: start earlier to fit. off: keep start, cut at end-by |
+| Spacing mode | every N days, N = 1 | every N days or solar threshold |
+| Solar threshold | required in solar mode | unit follows solar source. Suggested start for irradiance: 12 kWh/m2 (estimate to tune) |
+| Max days without irrigation | 7 | solar mode only |
+| Run alone | off | on: no other zone runs at the same time |
+| Pause until | not paused | as global |
+
+## 5. Scheduling rules
+1. The irrigation day is the local calendar day. Eligibility is decided at 00:00.
+2. Start = mode time + offset, clamped so it is not before 00:00 of that day. Solar midnight means the one that opens the day.
+3. End-by is a hard stop for scheduled runs. Same day unless "ends next day" is on.
+4. If start + duration > end-by: protect duration on, start = end-by - duration (not before 00:00; any shortfall is cut at end-by); off, run from start to end-by; if start >= end-by, skip and report why.
+5. Late start (restart, pause ended): run whatever still fits before end-by, otherwise skip. Without end-by, run if still the same day.
+
+### Run alone and queue
+- A "run alone" zone never overlaps another zone. Zones with it off may overlap each other.
+- Conflicts are ordered by planned start, then zone order.
+- Protect duration on: zones may be moved earlier so all finish by end-by. Off: the waiting zone starts when the other finishes and is cut at end-by.
+- A waiting zone that cannot get any time before end-by is skipped.
+
+### Acceptance examples (duration 60 min)
+| Start | End-by | Protect | Result |
+|---|---|---|---|
+| 13:00 | 13:30 | on | 12:30 to 13:30 |
+| 13:00 | 13:30 | off | 13:00 to 13:30 |
+| 14:00 | 12:00 | on | 11:00 to 12:00 |
+| 14:00 | 12:00 | off | skipped |
+| 23:30 | 06:00 next day | either | 23:30 to 00:30 |
+
+Two run-alone zones, 30 min each, start 07:00, end-by 07:30, protect on: first 06:30 to 07:00, second 07:00 to 07:30.
+
+## 6. Spacing
+- Every N days: counted from the irrigation day of the last counted run. A new zone is eligible at once. Overdue zones run on the first available day.
+- Solar: energy is summed from the moment the last counted irrigation finished. The day is valid only if the sum at 00:00 is >= threshold, or max days is reached.
+- Max days = 7: after irrigating on a Monday, the zone is forced no later than the next Monday, unless paused.
+- A run still active at 00:00 makes the new day not eligible in solar mode.
+- New solar zone: summing starts when the zone is created.
+- Counted run: at least 50% of the duration delivered. Otherwise counters are not reset.
+- Counters continue during pauses.
+- Missing solar data adds no energy; max days still applies; status shows a warning.
+
+## 7. Pause
+- Effective pause = later of global and zone pause. A pause is always a date and time; setting a past one ends it.
+- Pausing stops a running irrigation. If the pause ends in time, rule 5 applies to the remainder.
+
+## 7a. Rain
+- A zone has one limit: the default zone's if it uses the default zone, otherwise only its own. 0 = off.
+- Rain is summed from the last counted irrigation, or the last rain skip, or zone creation.
+- When a scheduled run is due and the sum has reached the limit, it is skipped. The rain sum, the sunshine sum, "every N days" and "max days" then count from that skipped run.
+- Rain does not affect Run now, hand use, or the remainder of an interrupted run.
+- A rain skip does not use up Skip next.
+- Rain during a pause stays in the sum.
+- If the next run will be skipped, the status text says so, with amount and limit.
+
+## 7b. Default zone
+- Changes apply at once to every zone that uses it.
+- Turning the option on keeps the zone's own settings; turning it off restores them. A zone that never had its own keeps a copy of the current ones.
+- A new zone with the option off starts with a copy of the default zone.
+- With a switch, the default zone also irrigates like any zone, using the default settings, with its own status, buttons and pause. Its pause affects only itself.
+- Pauses are never taken from the default zone. The all-zones pause applies to every zone, linked or not.
+- A switch belongs to at most one zone.
+- A linked zone may add offsets to four values: start time (added to the default start offset; end-by unchanged), duration (result 1 to 720 min), rain limit (only if the default limit is above 0; result at least 0.5 mm), solar threshold (on the default or built-in threshold; result at least 0.1).
+- Offsets are ignored while unlinked and kept. A zone with no earlier own settings keeps the resulting values when unlinked. A solar source change resets the solar offset.
+
+## 8. Restarts
+- Delivered irrigation is saved every minute and on every state change. Counters, solar sums, queue and skip flags are also persisted.
+- Planned shutdown or restart: switch off, save progress, resume after start.
+- Unexpected stop: wait for the switch to be available. If it is still on, count the downtime as delivered. If off, count only the saved minutes.
+- Resume the remaining minutes if before end-by (cut at it). Without end-by: same irrigation day, or interrupted under 60 min ago. Otherwise close the switch and record a partial run.
+- Paused or nothing remaining: close the switch.
+
+## 9. Valve failures and manual use
+- Confirm the switch changed state; retry; on failure set error status and notify. Always retry switching off.
+- Manual off during a run ends it, with no resume.
+- Manual on outside a run: switched off after the zone duration. It counts as irrigation under the 50% rule. Scheduled run-alone zones wait for it.
+- Errors: switch does not turn on, does not turn off, becomes unavailable while irrigating, or is unavailable for 5 minutes when irrigation is due.
+- Each error creates a notification in Home Assistant and sends the same message to every selected phone (action `notify.send_message`). A phone that cannot be reached is logged and does not delay the others.
+
+## 10. Outputs per zone
+- Status (fixed values, highest priority first): error, irrigating, paused, queued, scheduled, skipped, done, waiting.
+- Status text (under 255 characters): pause source, minutes left, start override, next start, finish time, solar energy still needed.
+- Sensors: next start, planned end, last irrigation end, last delivered minutes, solar energy remaining, days since irrigation.
+- Buttons: run now, stop, skip next (pressing it again cancels it).
+- Sensor: rain since the last cycle.
+- Run now: ignores spacing and end-by, respects run alone, refused while paused.
+
+## 11. Dashboard
+Custom dashboard strategy shipped with the integration, built-in cards only: overview page plus one page per zone, default zone page, regenerated when zones change. Irrelevant inputs are hidden (and shown as unavailable on the device pages). Short explanations follow the chosen options. Each zone page (and the default zone page, if it has a switch) shows the irrigation switch state under the switch name; the overview does not. Links to the integration setup page. Labels such as "Use {name} settings" use the default zone name.
+- Text links next to the solar threshold and the rain limit open history pages: per day (30 days) and per hour (3 days) of the data in use, whatever its source. Stored as Home Assistant external statistics (needs the recorder). With an own sensor the page also has a history graph of that sensor for the last 30 days.
+- A zone's three buttons share one row; the links to the default zone and the setup share another.
+- "Show explanations" on the overview hides every explanation text. Statuses, values, history links and the Open-Meteo credit stay.
+- A zone using offsets lists the resulting values. Start is a clock time (today's, for sun-based modes), noting when end-by moves or skips it.
+- Integration icon: watering can. Entity default icon for status: mdi:watering-can.
+
+## 12. Languages
+- English, Spanish, Catalan, German, French, Russian, Chinese (Simplified), Japanese, Hindi (Devanagari), Arabic. Fallback: English; a regional variant uses its base language.
+- `translations/<language>.json`: setup screens, entity names, state values and error messages (translated by Home Assistant).
+- `i18n/<language>.json`: status texts, notifications, history names, device names and dashboard texts.
+- Status texts, notifications, device and history names follow the system language. Dashboard texts follow the user's language. The description in the dashboard picker is English.
+- Tests check that every language has the same keys and placeholders as English.
+
+## 13. Further rules
+- Adding a zone or changing a schedule setting never starts a run whose time has already passed.
+- A start can't fall after 23:59 of its irrigation day, whatever the offset.
+- "Run now" or hand use that reaches 50% replaces that day's scheduled run.
+- Stop also cancels a run that is waiting in the queue.
+- A switch that is unavailable for 5 minutes when needed raises an error and a notification.
+- After an interruption, a run started by hand resumes like any other.
+- Changing the solar source clears solar history and thresholds.
+
+## 14. Not included
+Real solar peak start, general skip conditions other than rain, rain forecast, weather adjustment, protection while Home Assistant is down, pump or master valve, flow meter, cycle and soak, separate zone enable toggle.
+
+## 15. Release
+- HACS: repository with README, license, `hacs.json`, brand icon, description, topics and issues enabled; HACS and hassfest checks passing; a GitHub release per version.

@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "Fuente de datos solares",
+          "pv_sensor": "Sensor de energía fotovoltaica",
+          "rain_source": "Fuente de datos de lluvia",
+          "rain_sensor": "Sensor de lluvia",
+          "default_switch": "Interruptor de riego de la zona predeterminada (opcional)",
+          "notify_targets": "Móviles a los que avisar (opcional)"
+        },
+        "data_description": {
+          "solar_source": "La usan las zonas que riegan según la energía solar. Al cambiarla se borran el historial solar y los umbrales.",
+          "pv_sensor": "Solo para paneles solares: un sensor con la energía total producida (Wh, kWh o MWh). También sirven los sensores que se reinician cada día.",
+          "rain_source": "La usan los límites de lluvia. Open-Meteo da una estimación de un modelo meteorológico para la ubicación de tu casa.",
+          "rain_sensor": "Solo para tu propio sensor de lluvia: un sensor con un total de lluvia creciente (mm, cm o in). También sirven los totales que se reinician cada día; los sensores de intensidad de lluvia no.",
+          "default_switch": "Elige un interruptor si la zona predeterminada también debe regar, con sus propios ajustes, como cualquier zona. Déjalo vacío si solo aporta ajustes a otras zonas. Para varios interruptores, selecciona un grupo de interruptores.",
+          "notify_targets": "Los errores aparecen siempre como notificación en Home Assistant. Los móviles que selecciones aquí también los reciben. Un móvil aparece en la lista cuando la aplicación de Home Assistant instalada en él tiene permiso para enviar notificaciones."
+        }
+      },
+      "reconfigure": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "Fuente de datos solares",
+          "pv_sensor": "Sensor de energía fotovoltaica",
+          "rain_source": "Fuente de datos de lluvia",
+          "rain_sensor": "Sensor de lluvia",
+          "default_switch": "Interruptor de riego de la zona predeterminada (opcional)",
+          "notify_targets": "Móviles a los que avisar (opcional)"
+        },
+        "data_description": {
+          "solar_source": "La usan las zonas que riegan según la energía solar. Al cambiarla se borran el historial solar y los umbrales.",
+          "pv_sensor": "Solo para paneles solares: un sensor con la energía total producida (Wh, kWh o MWh). También sirven los sensores que se reinician cada día.",
+          "rain_source": "La usan los límites de lluvia. Open-Meteo da una estimación de un modelo meteorológico para la ubicación de tu casa.",
+          "rain_sensor": "Solo para tu propio sensor de lluvia: un sensor con un total de lluvia creciente (mm, cm o in). También sirven los totales que se reinician cada día; los sensores de intensidad de lluvia no.",
+          "default_switch": "Elige un interruptor si la zona predeterminada también debe regar, con sus propios ajustes, como cualquier zona. Déjalo vacío si solo aporta ajustes a otras zonas. Para varios interruptores, selecciona un grupo de interruptores.",
+          "notify_targets": "Los errores aparecen siempre como notificación en Home Assistant. Los móviles que selecciones aquí también los reciben. Un móvil aparece en la lista cuando la aplicación de Home Assistant instalada en él tiene permiso para enviar notificaciones."
+        }
+      }
+    },
+    "error": {
+      "pv_sensor_required": "Selecciona el sensor de energía fotovoltaica.",
+      "rain_sensor_required": "Selecciona el sensor de lluvia.",
+      "switch_in_use": "Una zona ya usa este interruptor.",
+      "own_switch": "Elige el interruptor de tu equipo de riego, no un ajuste de Easy watering."
+    },
+    "abort": {
+      "reconfigure_successful": "Ajustes guardados.",
+      "single_instance_allowed": "Easy watering ya está configurado."
+    }
+  },
+  "config_subentries": {
+    "zone": {
+      "entry_type": "Zona de riego",
+      "initiate_flow": {
+        "user": "Añadir zona de riego",
+        "reconfigure": "Cambiar zona"
+      },
+      "step": {
+        "user": {
+          "title": "Añadir zona de riego",
+          "description": "Para regar una zona con varios interruptores, crea primero un grupo: Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Grupo > Grupo de interruptores. Deja desactivada la opción «Todas las entidades» y selecciona el grupo abajo. Un grupo no avisa si falla un solo interruptor. [Sobre los grupos]({group_url}).",
+          "data": {
+            "name": "Nombre de la zona",
+            "switch": "Interruptor de riego",
+            "use_default": "Usar ajustes de {default_name}"
+          },
+          "data_description": {
+            "switch": "El interruptor que riega esta zona mientras está encendido. Para varios interruptores, selecciona un grupo de interruptores (ver arriba).",
+            "use_default": "Activado: duración, inicio, fin, frecuencia, límite de lluvia y «Regar en solitario» vienen de {default_name} y siguen sus cambios. Después puedes añadir desfases para la hora de inicio, la duración, el límite de lluvia y el umbral solar. Desactivado: la zona empieza con una copia que puedes cambiar. Puedes alternarlo en cualquier momento. Una hora de inicio que ya ha pasado hoy empieza mañana."
+          }
+        },
+        "reconfigure": {
+          "title": "Cambiar zona",
+          "description": "Para regar una zona con varios interruptores, crea primero un grupo: Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Grupo > Grupo de interruptores. Deja desactivada la opción «Todas las entidades» y selecciona el grupo abajo. Un grupo no avisa si falla un solo interruptor. [Sobre los grupos]({group_url}).",
+          "data": {
+            "name": "Nombre de la zona",
+            "switch": "Interruptor de riego"
+          },
+          "data_description": {
+            "switch": "El interruptor que riega esta zona mientras está encendido. Para varios interruptores, selecciona un grupo de interruptores (ver arriba)."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Escribe un nombre.",
+        "switch_in_use": "Otra zona ya usa este interruptor.",
+        "own_switch": "Elige el interruptor de tu equipo de riego, no un ajuste de Easy watering."
+      },
+      "abort": {
+        "reconfigure_successful": "Zona guardada."
+      }
+    }
+  },
+  "selector": {
+    "solar_source": {
+      "options": {
+        "irradiance": "Irradiancia solar integrada (Open-Meteo)",
+        "pv": "Mis paneles solares (sensor de energía)"
+      }
+    },
+    "rain_source": {
+      "options": {
+        "open_meteo": "Datos meteorológicos de Open-Meteo",
+        "sensor": "Mi sensor de lluvia"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Estado",
+        "state": {
+          "error": "Error",
+          "irrigating": "Regando",
+          "paused": "En pausa",
+          "queued": "En cola",
+          "scheduled": "Programado",
+          "skipped": "Omitido",
+          "done": "Hecho",
+          "waiting": "En espera"
+        }
+      },
+      "status_text": {
+        "name": "Detalles del estado"
+      },
+      "next_start": {
+        "name": "Próximo inicio"
+      },
+      "planned_end": {
+        "name": "Fin previsto"
+      },
+      "remaining": {
+        "name": "Tiempo restante"
+      },
+      "last_irrigation": {
+        "name": "Último riego"
+      },
+      "last_delivered": {
+        "name": "Duración del último riego"
+      },
+      "solar_needed": {
+        "name": "Energía solar que falta"
+      },
+      "days_since": {
+        "name": "Días desde el último riego"
+      },
+      "rain": {
+        "name": "Lluvia desde el último ciclo"
+      },
+      "solar_today": {
+        "name": "Energía solar de hoy"
+      },
+      "rain_today": {
+        "name": "Lluvia de hoy"
+      }
+    },
+    "number": {
+      "duration": {
+        "name": "Duración del riego"
+      },
+      "start_offset": {
+        "name": "Desfase del inicio"
+      },
+      "every_n_days": {
+        "name": "Regar cada"
+      },
+      "solar_threshold": {
+        "name": "Umbral de energía solar"
+      },
+      "max_days": {
+        "name": "Máximo de días sin riego"
+      },
+      "rain_limit": {
+        "name": "Límite de lluvia"
+      },
+      "adjust_start": {
+        "name": "Desfase: hora de inicio"
+      },
+      "adjust_duration": {
+        "name": "Desfase: duración"
+      },
+      "adjust_rain_limit": {
+        "name": "Desfase: límite de lluvia"
+      },
+      "adjust_solar_threshold": {
+        "name": "Desfase: umbral solar"
+      }
+    },
+    "select": {
+      "start_mode": {
+        "name": "Modo de inicio",
+        "state": {
+          "fixed": "Hora fija",
+          "sunrise": "Amanecer",
+          "sunset": "Atardecer",
+          "solar_noon": "Mediodía solar",
+          "solar_midnight": "Medianoche solar"
+        }
+      },
+      "spacing_mode": {
+        "name": "Frecuencia",
+        "state": {
+          "days": "Cada N días",
+          "solar": "Energía solar"
+        }
+      }
+    },
+    "switch": {
+      "use_end_by": {
+        "name": "Usar hora límite"
+      },
+      "end_next_day": {
+        "name": "La hora límite es del día siguiente"
+      },
+      "protect_duration": {
+        "name": "Proteger duración"
+      },
+      "run_alone": {
+        "name": "Regar en solitario"
+      },
+      "show_explanations": {
+        "name": "Mostrar explicaciones en el panel"
+      },
+      "use_default": {
+        "name": "Usar ajustes de {default_name}"
+      }
+    },
+    "time": {
+      "start_time": {
+        "name": "Hora de inicio"
+      },
+      "end_by": {
+        "name": "Hora límite"
+      }
+    },
+    "datetime": {
+      "global_pause_until": {
+        "name": "Pausar todas las zonas hasta"
+      },
+      "pause_until": {
+        "name": "Pausar hasta"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Regar ya"
+      },
+      "stop": {
+        "name": "Detener"
+      },
+      "skip_next": {
+        "name": "Saltar"
+      }
+    }
+  },
+  "exceptions": {
+    "not_ready": {
+      "message": "Easy watering aún no está listo."
+    },
+    "paused": {
+      "message": "No se puede regar ahora: el riego está en pausa."
+    },
+    "busy": {
+      "message": "Esta zona ya está regando o en cola."
+    }
+  }
+}

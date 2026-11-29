@@ -1,0 +1,270 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "日照数据来源",
+          "pv_sensor": "光伏发电量传感器",
+          "rain_source": "降雨数据来源",
+          "rain_sensor": "雨量传感器",
+          "default_switch": "默认区域的灌溉开关（可选）",
+          "notify_targets": "接收通知的手机（可选）"
+        },
+        "data_description": {
+          "solar_source": "供按太阳能量决定浇水日的区域使用。更改后将清除日照历史和阈值。",
+          "pv_sensor": "仅用于太阳能电池板：记录总发电量的传感器（Wh、kWh 或 MWh）。每日清零的传感器也可以。",
+          "rain_source": "供降雨上限使用。Open-Meteo 提供天气模型对您家所在位置的估算值。",
+          "rain_sensor": "仅用于您自己的雨量传感器：累计雨量不断增加的传感器（mm、cm 或 in）。每日清零的累计值也可以；雨强传感器不行。",
+          "default_switch": "如果默认区域也要像普通区域一样按自己的设置浇水，请选择一个开关。如果它只为其他区域提供设置，请留空。有多个开关时，请选择开关群组。",
+          "notify_targets": "错误消息总会显示在 Home Assistant 的通知中。在此选择的手机也会收到。手机上的 Home Assistant 应用获准发送通知后，该手机才会出现在列表中。"
+        }
+      },
+      "reconfigure": {
+        "title": "Easy watering",
+        "data": {
+          "solar_source": "日照数据来源",
+          "pv_sensor": "光伏发电量传感器",
+          "rain_source": "降雨数据来源",
+          "rain_sensor": "雨量传感器",
+          "default_switch": "默认区域的灌溉开关（可选）",
+          "notify_targets": "接收通知的手机（可选）"
+        },
+        "data_description": {
+          "solar_source": "供按太阳能量决定浇水日的区域使用。更改后将清除日照历史和阈值。",
+          "pv_sensor": "仅用于太阳能电池板：记录总发电量的传感器（Wh、kWh 或 MWh）。每日清零的传感器也可以。",
+          "rain_source": "供降雨上限使用。Open-Meteo 提供天气模型对您家所在位置的估算值。",
+          "rain_sensor": "仅用于您自己的雨量传感器：累计雨量不断增加的传感器（mm、cm 或 in）。每日清零的累计值也可以；雨强传感器不行。",
+          "default_switch": "如果默认区域也要像普通区域一样按自己的设置浇水，请选择一个开关。如果它只为其他区域提供设置，请留空。有多个开关时，请选择开关群组。",
+          "notify_targets": "错误消息总会显示在 Home Assistant 的通知中。在此选择的手机也会收到。手机上的 Home Assistant 应用获准发送通知后，该手机才会出现在列表中。"
+        }
+      }
+    },
+    "error": {
+      "pv_sensor_required": "请选择光伏发电量传感器。",
+      "rain_sensor_required": "请选择雨量传感器。",
+      "switch_in_use": "已有区域在使用此开关。",
+      "own_switch": "请选择灌溉设备的开关，而不是 Easy watering 的设置项。"
+    },
+    "abort": {
+      "reconfigure_successful": "设置已保存。",
+      "single_instance_allowed": "Easy watering 已经设置过了。"
+    }
+  },
+  "config_subentries": {
+    "zone": {
+      "entry_type": "灌溉区域",
+      "initiate_flow": {
+        "user": "添加灌溉区域",
+        "reconfigure": "修改区域"
+      },
+      "step": {
+        "user": {
+          "title": "添加灌溉区域",
+          "description": "如果一个区域需要用多个开关浇水，请先创建开关群组：设置 > 设备与服务 > 辅助元素 > 创建辅助元素 > 群组 > 开关群组。保持“所有实体”关闭，然后在下方选择该群组。群组不会报告其中单个开关的故障。[关于群组]({group_url})。",
+          "data": {
+            "name": "区域名称",
+            "switch": "灌溉开关",
+            "use_default": "使用{default_name}的设置"
+          },
+          "data_description": {
+            "switch": "打开时为此区域浇水的开关。有多个开关时，请选择开关群组（见上文）。",
+            "use_default": "开启：时长、开始、结束、频率、降雨上限和“单独运行”取自{default_name}，并随之更改。之后可以为开始时间、时长、降雨上限和日照阈值添加偏移量。关闭：区域先复制一份设置，您可以修改。可随时切换。如果今天的开始时间已过，则从明天开始。"
+          }
+        },
+        "reconfigure": {
+          "title": "修改区域",
+          "description": "如果一个区域需要用多个开关浇水，请先创建开关群组：设置 > 设备与服务 > 辅助元素 > 创建辅助元素 > 群组 > 开关群组。保持“所有实体”关闭，然后在下方选择该群组。群组不会报告其中单个开关的故障。[关于群组]({group_url})。",
+          "data": {
+            "name": "区域名称",
+            "switch": "灌溉开关"
+          },
+          "data_description": {
+            "switch": "打开时为此区域浇水的开关。有多个开关时，请选择开关群组（见上文）。"
+          }
+        }
+      },
+      "error": {
+        "name_required": "请输入名称。",
+        "switch_in_use": "另一个区域已在使用此开关。",
+        "own_switch": "请选择灌溉设备的开关，而不是 Easy watering 的设置项。"
+      },
+      "abort": {
+        "reconfigure_successful": "区域已保存。"
+      }
+    }
+  },
+  "selector": {
+    "solar_source": {
+      "options": {
+        "irradiance": "内置太阳辐照数据（Open-Meteo）",
+        "pv": "我的太阳能电池板（电量传感器）"
+      }
+    },
+    "rain_source": {
+      "options": {
+        "open_meteo": "Open-Meteo 天气数据",
+        "sensor": "我的雨量传感器"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "状态",
+        "state": {
+          "error": "错误",
+          "irrigating": "浇水中",
+          "paused": "已暂停",
+          "queued": "排队中",
+          "scheduled": "已计划",
+          "skipped": "已跳过",
+          "done": "已完成",
+          "waiting": "等待中"
+        }
+      },
+      "status_text": {
+        "name": "状态详情"
+      },
+      "next_start": {
+        "name": "下次开始"
+      },
+      "planned_end": {
+        "name": "预计结束"
+      },
+      "remaining": {
+        "name": "剩余时间"
+      },
+      "last_irrigation": {
+        "name": "上次浇水"
+      },
+      "last_delivered": {
+        "name": "上次浇水时长"
+      },
+      "solar_needed": {
+        "name": "尚需太阳能量"
+      },
+      "days_since": {
+        "name": "距上次浇水天数"
+      },
+      "rain": {
+        "name": "本周期降雨量"
+      },
+      "solar_today": {
+        "name": "今日太阳能量"
+      },
+      "rain_today": {
+        "name": "今日降雨量"
+      }
+    },
+    "number": {
+      "duration": {
+        "name": "浇水时长"
+      },
+      "start_offset": {
+        "name": "开始时间偏移"
+      },
+      "every_n_days": {
+        "name": "浇水间隔"
+      },
+      "solar_threshold": {
+        "name": "太阳能量阈值"
+      },
+      "max_days": {
+        "name": "最长不浇水天数"
+      },
+      "rain_limit": {
+        "name": "降雨上限"
+      },
+      "adjust_start": {
+        "name": "偏移量：开始时间"
+      },
+      "adjust_duration": {
+        "name": "偏移量：时长"
+      },
+      "adjust_rain_limit": {
+        "name": "偏移量：降雨上限"
+      },
+      "adjust_solar_threshold": {
+        "name": "偏移量：日照阈值"
+      }
+    },
+    "select": {
+      "start_mode": {
+        "name": "开始方式",
+        "state": {
+          "fixed": "固定时间",
+          "sunrise": "日出",
+          "sunset": "日落",
+          "solar_noon": "太阳正午",
+          "solar_midnight": "太阳午夜"
+        }
+      },
+      "spacing_mode": {
+        "name": "浇水频率",
+        "state": {
+          "days": "每 N 天",
+          "solar": "太阳能量"
+        }
+      }
+    },
+    "switch": {
+      "use_end_by": {
+        "name": "使用最晚结束时间"
+      },
+      "end_next_day": {
+        "name": "最晚结束时间在次日"
+      },
+      "protect_duration": {
+        "name": "保证时长"
+      },
+      "run_alone": {
+        "name": "单独运行"
+      },
+      "show_explanations": {
+        "name": "在仪表盘上显示说明"
+      },
+      "use_default": {
+        "name": "使用{default_name}的设置"
+      }
+    },
+    "time": {
+      "start_time": {
+        "name": "开始时间"
+      },
+      "end_by": {
+        "name": "最晚结束时间"
+      }
+    },
+    "datetime": {
+      "global_pause_until": {
+        "name": "所有区域暂停至"
+      },
+      "pause_until": {
+        "name": "暂停至"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "立即浇水"
+      },
+      "stop": {
+        "name": "停止"
+      },
+      "skip_next": {
+        "name": "跳过下次"
+      }
+    }
+  },
+  "exceptions": {
+    "not_ready": {
+      "message": "Easy watering 尚未就绪。"
+    },
+    "paused": {
+      "message": "现在无法浇水：灌溉已暂停。"
+    },
+    "busy": {
+      "message": "此区域正在浇水或已在排队。"
+    }
+  }
+}
