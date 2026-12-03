@@ -28,15 +28,35 @@ water again, and whether the rain has done the job.
 - A **Default zone** whose settings other zones can share, with per-zone offsets.
 - Queue zones that cannot water at the same time because of water pressure.
 - Pause one zone or all of them until a date and time.
+- Turn a switch back on if something else turns it off while it should be
+  watering.
 - A status in plain words for every zone, and a dashboard that builds itself.
-- Error notifications in Home Assistant and, optionally, on your phone.
+- Notifications in Home Assistant and, optionally, on your phone.
 - Sunshine and rain from [Open-Meteo](https://open-meteo.com/), or from your own
   sensors.
+
+## Screenshots
+
+<p>
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" alt="01-Dashboard-overview.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/02-Dashboard-overview.png" alt="02-Dashboard-overview.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" alt="03-Dashboard-area_config.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" alt="04-Dashboard-area_config.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" alt="05-Dashboard-area_config.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" alt="09-Dashboard-solar_helper.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" alt="10-Dashboard-rain_helper.png" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" alt="12-Integration-setup.png" width="240">
+</p>
+
 
 ## Before you rely on it
 
 - **While Home Assistant is down, nothing can turn a switch off.** If your valve
   or controller has its own maximum run time, use it as a safety net.
+- **Easy watering turns switches back on.** While a zone should be watering, it
+  overrides anything else that turns the switch off, including a leak or
+  dry-pump protection. If you rely on such a protection, have it also pause the
+  zone, or turn **Turn switches back on** off.
 - Try your setup first with the water closed, or with a test switch.
 
 ## Requirements
@@ -47,18 +67,32 @@ water again, and whether the rain has done the job.
 
 ## Installation
 
-### With HACS
+<!-- ha-marketplace:exclude-start -->
 
-[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rogorvi&repository=ha-easy-watering&category=integration)
+Easy watering is installed from the **Marketplace**, which is built into Home
+Assistant 2026.11 and later as the successor of HACS.
 
-Use the button above, or add the repository by hand:
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rogorvi&repository=ha-easy-watering&category=integration)
 
-1. Open HACS, then the menu in the top right corner, then **Custom
-   repositories**.
-2. Enter `https://github.com/rogorvi/ha-easy-watering`, choose the type
-   **Integration**, and add it.
-3. Search for **Easy watering** and download it.
-4. Restart Home Assistant.
+### Search the Marketplace
+
+1. Go to **Settings → Marketplace**. The first time, accept the warning.
+2. Search for **Easy watering** and open it.
+3. Select **Install**, check the version, and confirm.
+4. Restart Home Assistant if it asks you to, then continue with
+   [Setup](#setup).
+
+The button above takes you straight to step 3.
+
+### As a custom repository
+
+Only needed if the search does not find it:
+
+1. Go to **Settings → Marketplace** and select **Add from link**.
+2. Enter `https://github.com/rogorvi/ha-easy-watering` and select **Add**. If
+   asked for the type, choose **Integration**. You may be asked to connect
+   GitHub first.
+3. Open the repository in the list and select **Install**.
 
 ### By hand
 
@@ -67,16 +101,23 @@ Use the button above, or add the repository by hand:
    `custom_components` folder of your Home Assistant configuration.
 3. Restart Home Assistant.
 
+<!-- ha-marketplace:exclude-end -->
+
 ## Setup
 
 1. Go to **Settings → Devices & services → Add integration → Easy watering**.
-2. Choose the solar data source and the rain data source. Optionally, choose a
-   switch for the Default zone and the phones to notify.
+2. Optionally, choose your solar energy sensor and your rain sensor (leave them
+   empty to use Open-Meteo data), rename the Default zone, and choose a switch for
+   it and the phones to notify.
 3. Check the settings of the **Default zone** (30 minutes at 07:00 every day).
 4. On the integration page, choose **Add irrigation zone**: name, switch, and
    whether to use the default zone settings.
 5. Create the dashboard: **Settings → Dashboards → Add dashboard**, then pick
-   *Easy watering* under community dashboards. If it is not listed, reload the
+   *Easy watering* under community dashboards (scroll down to find it).
+
+   <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/14-Dashboard-add.png" alt="Adding the dashboard" width="240">
+
+   If it is not listed, If it is not listed, reload the
    browser page, or create an empty dashboard and enter this in its raw
    configuration editor:
 
@@ -85,7 +126,7 @@ Use the button above, or add the repository by hand:
      type: custom:easy-watering
    ```
 
-To change the data sources, the Default zone switch or the phones later, choose
+To change the sensors, the Default zone name or switch, or the phones later, choose
 **Reconfigure** on the integration page.
 
 ## Zones
@@ -95,9 +136,11 @@ To change the data sources, the Default zone switch or the phones later, choose
 A zone has one switch. To water with several, make a
 [switch group](https://www.home-assistant.io/integrations/group): **Settings →
 Devices & services → Helpers → Create helper → Group → Switch group**, then
-select the group as the zone's switch. Leave **All entities** off, so that the
-group counts as on while any member is on. The integration sees only the group,
-so a single member that fails to switch on or is unavailable is not reported.
+select the group as the zone's switch. Turn **All entities** on: the group then
+counts as on only while every member is on, so a single member that turns off or
+fails to switch on is noticed. The integration sees only the group, so with this
+option an unavailable member stops the whole zone and is reported. With it off, a
+single member that turns off or fails goes unnoticed.
 
 ### Zone settings
 
@@ -180,7 +223,7 @@ to the default zone's value, follows its changes, and starts at 0.
 Offsets are ignored while the zone uses its own settings, and kept for when it
 is switched back. Turning the default settings off restores the zone's own
 earlier settings; a zone that never had any keeps the values including offsets.
-Changing the solar data source resets the solar threshold offset.
+Changing the solar energy sensor resets the solar threshold offset.
 
 The zone's dashboard page lists the resulting values. The start is shown as a
 clock time; for the sun-based start modes it is today's time. If end-by moves or
@@ -202,6 +245,28 @@ both apply, the later one counts.
 
 To end a pause early, set a date and time that has already passed. Ending the
 pause of all zones does not change the pause of a single zone.
+
+## Switches turned off by something else
+
+Some devices switch themselves off after a fixed time, and a person or another
+automation can turn a switch off too. Two settings for all zones, under *All
+zones* on the dashboard, decide what happens. Both are on by default.
+
+| Setting | When on |
+|---|---|
+| Turn switches back on | A switch that is turned off while its zone should be watering is turned on again, and the irrigation continues for the time left |
+| Notify about switch-offs | You get a notification when that happens, saying whether the switch is being turned back on |
+
+- To stop an irrigation, use **Stop** or **Pause until**. Turning the switch off
+  is not enough while **Turn switches back on** is on.
+- With it off, turning the switch off ends the irrigation.
+- Irrigation that you started by hand at the switch ends when the switch is
+  turned off, whatever the setting.
+- A switch is turned back on at once, but at most once a minute. If it goes off
+  again within a minute 5 times in a row, the irrigation stops with an error.
+- With less than a minute left (or less than 5% of a short run), the irrigation
+  counts as complete and the switch stays off.
+- Nothing is turned on in a paused zone, after **Stop**, or past the end-by time.
 
 ## Dashboard
 
@@ -234,7 +299,10 @@ A notification appears in Home Assistant when:
 - a switch does not turn on;
 - a switch does not turn off;
 - a switch becomes unavailable while irrigating;
-- irrigation is due but the switch has been unavailable for 5 minutes.
+- irrigation is due but the switch has been unavailable for 5 minutes;
+- a switch keeps turning off, so its irrigation was stopped;
+- something else turned a switch off during irrigation (this one can be turned
+  off with **Notify about switch-offs**).
 
 To receive the same messages on your phone, select it under **Phones to notify**
 in the integration setup (or through **Reconfigure**). You can select more than
@@ -242,6 +310,10 @@ one. A phone is listed when the
 [Home Assistant Companion app](https://companion.home-assistant.io/) is
 installed on it, connected to your Home Assistant, and allowed to send
 notifications. If you rename the phone's notification entity, select it again.
+
+Tapping a notification on the phone opens your Easy watering dashboard, and the
+notification in Home Assistant has a link to it. This needs the dashboard to be
+created (see Setup).
 
 ## How scheduling decides
 
@@ -255,7 +327,7 @@ notifications. If you rename the phone's notification entity, select it again.
 - Without an end-by time, an interrupted irrigation resumes on the same day, or
   within 60 minutes of the interruption.
 - A switch turned on by hand is turned off after the zone's duration. Turning it
-  off by hand ends the irrigation.
+  off by hand ends that irrigation.
 - Progress is saved every minute. On a normal restart the switches are turned off
   and irrigation resumes afterwards. After a crash, if a switch is still on, the
   time away counts as irrigation.
@@ -266,15 +338,16 @@ notifications. If you rename the phone's notification entity, select it again.
 
 ## Sunshine and rain data
 
-In the integration setup you choose one source for sunshine and one for rain.
-They apply to all zones.
+In the integration setup, a sensor for sunshine and a sensor for rain are
+optional. They apply to all zones. For each one you leave empty, Open-Meteo is
+used.
 
 - *Open-Meteo* ([open-meteo.com](https://open-meteo.com/)) supplies sunshine and
   rain for your Home Assistant location. These are weather model estimates, not
   measurements (free for non-commercial use, CC BY 4.0). Each hour counts once it
-  is over, and data is fetched every 30 minutes. Rain comes from Open-Meteo unless
-  you choose a rain sensor, also when you use solar panels for the energy.
-- *PV sensor* adds up the increases of a cumulative energy sensor of your solar
+  is over, and data is fetched every 30 minutes. The two are independent: you can
+  use a rain sensor with Open-Meteo sunshine, or solar panels with Open-Meteo rain.
+- *Solar energy sensor* adds up the increases of a cumulative energy sensor of your solar
   panels.
 - *Rain sensor* adds up the increases of a sensor with a growing rain total
   (device class precipitation; mm, cm or in). Daily-resetting totals work. Rain

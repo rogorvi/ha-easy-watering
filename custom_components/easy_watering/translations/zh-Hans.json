@@ -4,18 +4,16 @@
       "user": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "日照数据来源",
-          "pv_sensor": "光伏发电量传感器",
-          "rain_source": "降雨数据来源",
-          "rain_sensor": "雨量传感器",
+          "default_name": "默认区域名称",
+          "pv_sensor": "太阳能传感器（可选）",
+          "rain_sensor": "雨量传感器（可选）",
           "default_switch": "默认区域的灌溉开关（可选）",
           "notify_targets": "接收通知的手机（可选）"
         },
         "data_description": {
-          "solar_source": "供按太阳能量决定浇水日的区域使用。更改后将清除日照历史和阈值。",
-          "pv_sensor": "仅用于太阳能电池板：记录总发电量的传感器（Wh、kWh 或 MWh）。每日清零的传感器也可以。",
-          "rain_source": "供降雨上限使用。Open-Meteo 提供天气模型对您家所在位置的估算值。",
-          "rain_sensor": "仅用于您自己的雨量传感器：累计雨量不断增加的传感器（mm、cm 或 in）。每日清零的累计值也可以；雨强传感器不行。",
+          "default_name": "默认区域保存其他区域可以共用的设置。你可以在这里重命名。",
+          "pv_sensor": "提供太阳能电池板累计发电量的传感器（Wh、kWh 或 MWh）；每天归零的传感器也可以。留空则使用 Open-Meteo 的内置太阳辐照度。更改会清除太阳能历史和阈值。",
+          "rain_sensor": "提供累计雨量的传感器（mm、cm 或 in）；每天归零的累计值也可以，雨量速率传感器不行。留空则使用 Open-Meteo 针对你住处的天气数据。",
           "default_switch": "如果默认区域也要像普通区域一样按自己的设置浇水，请选择一个开关。如果它只为其他区域提供设置，请留空。有多个开关时，请选择开关群组。",
           "notify_targets": "错误消息总会显示在 Home Assistant 的通知中。在此选择的手机也会收到。手机上的 Home Assistant 应用获准发送通知后，该手机才会出现在列表中。"
         }
@@ -23,26 +21,22 @@
       "reconfigure": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "日照数据来源",
-          "pv_sensor": "光伏发电量传感器",
-          "rain_source": "降雨数据来源",
-          "rain_sensor": "雨量传感器",
+          "default_name": "默认区域名称",
+          "pv_sensor": "太阳能传感器（可选）",
+          "rain_sensor": "雨量传感器（可选）",
           "default_switch": "默认区域的灌溉开关（可选）",
           "notify_targets": "接收通知的手机（可选）"
         },
         "data_description": {
-          "solar_source": "供按太阳能量决定浇水日的区域使用。更改后将清除日照历史和阈值。",
-          "pv_sensor": "仅用于太阳能电池板：记录总发电量的传感器（Wh、kWh 或 MWh）。每日清零的传感器也可以。",
-          "rain_source": "供降雨上限使用。Open-Meteo 提供天气模型对您家所在位置的估算值。",
-          "rain_sensor": "仅用于您自己的雨量传感器：累计雨量不断增加的传感器（mm、cm 或 in）。每日清零的累计值也可以；雨强传感器不行。",
+          "default_name": "默认区域保存其他区域可以共用的设置。你可以在这里重命名。",
+          "pv_sensor": "提供太阳能电池板累计发电量的传感器（Wh、kWh 或 MWh）；每天归零的传感器也可以。留空则使用 Open-Meteo 的内置太阳辐照度。更改会清除太阳能历史和阈值。",
+          "rain_sensor": "提供累计雨量的传感器（mm、cm 或 in）；每天归零的累计值也可以，雨量速率传感器不行。留空则使用 Open-Meteo 针对你住处的天气数据。",
           "default_switch": "如果默认区域也要像普通区域一样按自己的设置浇水，请选择一个开关。如果它只为其他区域提供设置，请留空。有多个开关时，请选择开关群组。",
           "notify_targets": "错误消息总会显示在 Home Assistant 的通知中。在此选择的手机也会收到。手机上的 Home Assistant 应用获准发送通知后，该手机才会出现在列表中。"
         }
       }
     },
     "error": {
-      "pv_sensor_required": "请选择光伏发电量传感器。",
-      "rain_sensor_required": "请选择雨量传感器。",
       "switch_in_use": "已有区域在使用此开关。",
       "own_switch": "请选择灌溉设备的开关，而不是 Easy watering 的设置项。"
     },
@@ -61,7 +55,7 @@
       "step": {
         "user": {
           "title": "添加灌溉区域",
-          "description": "如果一个区域需要用多个开关浇水，请先创建开关群组：设置 > 设备与服务 > 辅助元素 > 创建辅助元素 > 群组 > 开关群组。保持“所有实体”关闭，然后在下方选择该群组。群组不会报告其中单个开关的故障。[关于群组]({group_url})。",
+          "description": "如果一个区域需要用多个开关浇水，请先创建开关群组：设置 > 设备与服务 > 辅助元素 > 创建辅助元素 > 群组 > 开关群组。打开“所有实体”，然后在下方选择该群组。这样只有当群组内所有开关都打开时，群组才算打开，因此单个开关关闭或故障也能被发现。[关于群组]({group_url})。",
           "data": {
             "name": "区域名称",
             "switch": "灌溉开关",
@@ -74,7 +68,7 @@
         },
         "reconfigure": {
           "title": "修改区域",
-          "description": "如果一个区域需要用多个开关浇水，请先创建开关群组：设置 > 设备与服务 > 辅助元素 > 创建辅助元素 > 群组 > 开关群组。保持“所有实体”关闭，然后在下方选择该群组。群组不会报告其中单个开关的故障。[关于群组]({group_url})。",
+          "description": "如果一个区域需要用多个开关浇水，请先创建开关群组：设置 > 设备与服务 > 辅助元素 > 创建辅助元素 > 群组 > 开关群组。打开“所有实体”，然后在下方选择该群组。这样只有当群组内所有开关都打开时，群组才算打开，因此单个开关关闭或故障也能被发现。[关于群组]({group_url})。",
           "data": {
             "name": "区域名称",
             "switch": "灌溉开关"
@@ -91,20 +85,6 @@
       },
       "abort": {
         "reconfigure_successful": "区域已保存。"
-      }
-    }
-  },
-  "selector": {
-    "solar_source": {
-      "options": {
-        "irradiance": "内置太阳辐照数据（Open-Meteo）",
-        "pv": "我的太阳能电池板（电量传感器）"
-      }
-    },
-    "rain_source": {
-      "options": {
-        "open_meteo": "Open-Meteo 天气数据",
-        "sensor": "我的雨量传感器"
       }
     }
   },
@@ -226,6 +206,12 @@
       },
       "use_default": {
         "name": "使用{default_name}的设置"
+      },
+      "keep_switches_on": {
+        "name": "自动重新打开开关"
+      },
+      "notify_switch_off": {
+        "name": "开关被关闭时通知"
       }
     },
     "time": {

@@ -39,6 +39,12 @@ MAX_ATTEMPTS = 3
 UNAVAILABLE_TIMEOUT = timedelta(minutes=5)
 RESUME_GRACE = timedelta(minutes=60)
 COUNTED_FRACTION = 0.5
+# Turning a switch back on: at most once in this time.
+RESTART_INTERVAL = timedelta(seconds=60)
+# Going off again within RESTART_INTERVAL this many times in a row is an error.
+MAX_QUICK_OFFS = 5
+# A run with less than this left (and 5% at most) is complete when switched off.
+ALMOST_DONE_S = 60.0
 DEFAULT_IRRADIANCE_THRESHOLD = 12.0
 HANDLED_KEEP_DAYS = 10
 TOLERANCE_S = 1.0
@@ -89,6 +95,8 @@ class Engine:
         self.rain = rain or BucketLog()
         self.rain_ok = True
         self.default = ZoneSettings()
+        self.keep_on = True  # turn switches back on during irrigation
+        self.notify_switch_off = True
         self.zones: dict[str, Zone] = {}
         self.actual: dict[str, bool | None] = {}
         self.global_pause_until: datetime | None = None
@@ -434,10 +442,72 @@ class Engine:
                 run.phase = Phase.QUEUED
                 run.interrupted_at = now
                 run.last_update = None
+                run.restart_due = None
                 self._send(zone, False, now, actions)
             elif run.deadline and now >= run.deadline:
                 self._finalize(zone, "end_by", now)
                 self._send(zone, False, now, actions)
+            elif run.restart_due:
+                if not self.keep_on:
+                    self._leave_off(zone, now, actions)
+                elif now >= run.restart_due:
+                    self._turn_back_on(zone, now, actions)
+
+    def _switched_off(
+        self, zone: Zone, was_on: bool, now: datetime, actions: list[Action]
+    ) -> None:
+        """Something else turned the switch off during a run.
+
+        was_on is False if the switch was unavailable just before.
+        """
+        run = zone.state.run
+        almost_done = min(ALMOST_DONE_S, run.target_s * 0.05)
+        if run.deadline and now >= run.deadline:
+            self._finalize(zone, "end_by", now)
+        elif run.target_s - run.delivered_s <= almost_done:
+            self._finalize(zone, "completed", now)
+        elif run.kind == RunKind.MANUAL and was_on:
+            # Started by hand, so turning it off ends it.
+            self._finalize(zone, "stopped_at_switch", now)
+        elif not self.keep_on:
+            self._leave_off(zone, now, actions)
+            return
+        else:
+            quick = run.restarted_at and now - run.restarted_at < RESTART_INTERVAL
+            run.quick_offs = run.quick_offs + 1 if quick else 0
+            if run.quick_offs >= MAX_QUICK_OFFS:
+                self._finalize(zone, "switch_error", now)
+                zone.state.error = "keeps_off"
+                actions.append(Action("notify", zone.zone_id, "keeps_off"))
+                self._send(zone, False, now, actions)
+                return
+            run.phase = Phase.STARTING
+            run.last_update = None
+            run.unavailable_since = None
+            zone.state.command = None
+            due = now
+            if run.restarted_at:
+                due = max(now, run.restarted_at + RESTART_INTERVAL)
+            if due > now:
+                run.restart_due = due
+            else:
+                self._turn_back_on(zone, now, actions)
+            return
+        zone.state.command = None
+
+    def _turn_back_on(self, zone: Zone, now: datetime, actions: list[Action]) -> None:
+        run = zone.state.run
+        run.restart_due = None
+        run.restarted_at = now
+        self._send(zone, True, now, actions)
+        if self.notify_switch_off:
+            actions.append(Action("notify", zone.zone_id, "turned_back_on"))
+
+    def _leave_off(self, zone: Zone, now: datetime, actions: list[Action]) -> None:
+        self._finalize(zone, "stopped_at_switch", now)
+        zone.state.command = None
+        if self.notify_switch_off:
+            actions.append(Action("notify", zone.zone_id, "left_off"))
 
     def _confirm_start(self, zone: Zone, now: datetime) -> None:
         run = zone.state.run
@@ -445,8 +515,9 @@ class Engine:
         run.started_at = run.started_at or now
         run.last_update = now
         run.unavailable_since = None
+        run.restart_due = None
         zone.state.command = None
-        if zone.state.error in ("on_failed", "unavailable"):
+        if zone.state.error in ("on_failed", "unavailable", "keeps_off"):
             zone.state.error = None
 
     def _expire(self, zone: Zone, now: datetime) -> None:
@@ -573,13 +644,7 @@ class Engine:
                 self._manual_on(zone, now)
         elif on is False:
             if run and run.phase == Phase.RUNNING:
-                if previous is True:
-                    self._finalize(zone, "stopped_at_switch", now)
-                    zone.state.command = None
-                else:  # came back from "unavailable" in the off state
-                    run.phase = Phase.STARTING
-                    run.unavailable_since = None
-                    self._send(zone, True, now, actions)
+                self._switched_off(zone, previous is True, now, actions)
         self._check_command(zone, now, actions)
         return actions
 
@@ -745,6 +810,7 @@ class Engine:
                 if run.phase == Phase.STARTING:
                     run.phase = Phase.QUEUED
                     run.interrupted_at = now
+                    run.restart_due = None
                 elif run.phase == Phase.RUNNING:
                     run.phase = Phase.RECOVERING
                     run.last_update = now
@@ -760,6 +826,8 @@ class Engine:
     def to_dict(self) -> dict:
         return {
             "global_pause_until": to_json(self.global_pause_until),
+            "keep_on": self.keep_on,
+            "notify_switch_off": self.notify_switch_off,
             "default": to_json(self.default),
             "solar_source": self.solar_source.value,
             "zones": {zone_id: to_json(zone) for zone_id, zone in self.zones.items()},
@@ -767,6 +835,8 @@ class Engine:
 
     def load(self, data: dict, now: datetime) -> None:
         self.global_pause_until = from_json(datetime, data.get("global_pause_until"))
+        self.keep_on = data.get("keep_on", True)
+        self.notify_switch_off = data.get("notify_switch_off", True)
         self.default = from_json(ZoneSettings, data.get("default", {}))
         source_changed = data.get("solar_source", self.solar_source) != self.solar_source
         if source_changed:
@@ -795,4 +865,5 @@ class Engine:
                     run.recovery_since = now
                     run.phase = Phase.RECOVERING
                 run.unavailable_since = None
+                run.restart_due = None
             self.zones[zone_id] = zone

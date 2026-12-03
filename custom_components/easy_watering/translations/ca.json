@@ -4,18 +4,16 @@
       "user": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Font de dades solars",
-          "pv_sensor": "Sensor d'energia fotovoltaica",
-          "rain_source": "Font de dades de pluja",
-          "rain_sensor": "Sensor de pluja",
+          "default_name": "Nom de la zona predeterminada",
+          "pv_sensor": "Sensor d'energia solar (opcional)",
+          "rain_sensor": "Sensor de pluja (opcional)",
           "default_switch": "Interruptor de reg de la zona per defecte (opcional)",
           "notify_targets": "Mòbils a avisar (opcional)"
         },
         "data_description": {
-          "solar_source": "La fan servir les zones que reguen segons l'energia solar. Si la canvies, s'esborren l'historial solar i els llindars.",
-          "pv_sensor": "Només per a plaques solars: un sensor amb l'energia total produïda (Wh, kWh o MWh). També serveixen els sensors que es reinicien cada dia.",
-          "rain_source": "La fan servir els límits de pluja. Open-Meteo dona una estimació d'un model meteorològic per a la ubicació de casa teva.",
-          "rain_sensor": "Només per al teu propi sensor de pluja: un sensor amb un total de pluja creixent (mm, cm o in). També serveixen els totals que es reinicien cada dia; els sensors d'intensitat de pluja no.",
+          "default_name": "La zona predeterminada conté els ajustos que altres zones poden compartir. Aquí en pots canviar el nom.",
+          "pv_sensor": "Un sensor amb l'energia total produïda pels teus panells solars (Wh, kWh o MWh); també serveixen els que es reinicien cada dia. Si el deixes buit, s'usa la irradiància solar integrada d'Open-Meteo. Canviar-lo esborra l'historial solar i els llindars.",
+          "rain_sensor": "Un sensor amb un total de pluja creixent (mm, cm o in); també serveixen els totals que es reinicien cada dia, però no els sensors d'intensitat. Si el deixes buit, s'usen les dades meteorològiques d'Open-Meteo per a la teva ubicació.",
           "default_switch": "Tria un interruptor si la zona per defecte també ha de regar, amb la seva pròpia configuració, com qualsevol zona. Deixa-ho buit si només aporta configuració a altres zones. Per a diversos interruptors, selecciona un grup d'interruptors.",
           "notify_targets": "Els errors apareixen sempre com a notificació a Home Assistant. Els mòbils que seleccionis aquí també els reben. Un mòbil surt a la llista quan l'aplicació de Home Assistant que té instal·lada té permís per enviar notificacions."
         }
@@ -23,26 +21,22 @@
       "reconfigure": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Font de dades solars",
-          "pv_sensor": "Sensor d'energia fotovoltaica",
-          "rain_source": "Font de dades de pluja",
-          "rain_sensor": "Sensor de pluja",
+          "default_name": "Nom de la zona predeterminada",
+          "pv_sensor": "Sensor d'energia solar (opcional)",
+          "rain_sensor": "Sensor de pluja (opcional)",
           "default_switch": "Interruptor de reg de la zona per defecte (opcional)",
           "notify_targets": "Mòbils a avisar (opcional)"
         },
         "data_description": {
-          "solar_source": "La fan servir les zones que reguen segons l'energia solar. Si la canvies, s'esborren l'historial solar i els llindars.",
-          "pv_sensor": "Només per a plaques solars: un sensor amb l'energia total produïda (Wh, kWh o MWh). També serveixen els sensors que es reinicien cada dia.",
-          "rain_source": "La fan servir els límits de pluja. Open-Meteo dona una estimació d'un model meteorològic per a la ubicació de casa teva.",
-          "rain_sensor": "Només per al teu propi sensor de pluja: un sensor amb un total de pluja creixent (mm, cm o in). També serveixen els totals que es reinicien cada dia; els sensors d'intensitat de pluja no.",
+          "default_name": "La zona predeterminada conté els ajustos que altres zones poden compartir. Aquí en pots canviar el nom.",
+          "pv_sensor": "Un sensor amb l'energia total produïda pels teus panells solars (Wh, kWh o MWh); també serveixen els que es reinicien cada dia. Si el deixes buit, s'usa la irradiància solar integrada d'Open-Meteo. Canviar-lo esborra l'historial solar i els llindars.",
+          "rain_sensor": "Un sensor amb un total de pluja creixent (mm, cm o in); també serveixen els totals que es reinicien cada dia, però no els sensors d'intensitat. Si el deixes buit, s'usen les dades meteorològiques d'Open-Meteo per a la teva ubicació.",
           "default_switch": "Tria un interruptor si la zona per defecte també ha de regar, amb la seva pròpia configuració, com qualsevol zona. Deixa-ho buit si només aporta configuració a altres zones. Per a diversos interruptors, selecciona un grup d'interruptors.",
           "notify_targets": "Els errors apareixen sempre com a notificació a Home Assistant. Els mòbils que seleccionis aquí també els reben. Un mòbil surt a la llista quan l'aplicació de Home Assistant que té instal·lada té permís per enviar notificacions."
         }
       }
     },
     "error": {
-      "pv_sensor_required": "Selecciona el sensor d'energia fotovoltaica.",
-      "rain_sensor_required": "Selecciona el sensor de pluja.",
       "switch_in_use": "Una zona ja fa servir aquest interruptor.",
       "own_switch": "Tria l'interruptor del teu equip de reg, no un ajust d'Easy watering."
     },
@@ -61,7 +55,7 @@
       "step": {
         "user": {
           "title": "Afegeix una zona de reg",
-          "description": "Per regar una zona amb diversos interruptors, primer crea un grup: Configuració > Dispositius i serveis > Ajudants > Crea un ajudant > Grup > Grup d'interruptors. Deixa desactivada l'opció «Totes les entitats» i selecciona el grup a sota. Un grup no avisa si falla un sol interruptor. [Sobre els grups]({group_url}).",
+          "description": "Per regar una zona amb diversos interruptors, primer crea un grup: Configuració > Dispositius i serveis > Ajudants > Crea un ajudant > Grup > Grup d'interruptors. Activa l'opció «Totes les entitats» i selecciona el grup a sota. Així el grup només compta com a encès mentre tots els interruptors estan encesos, i es detecta si un de sol s'apaga o falla. [Sobre els grups]({group_url}).",
           "data": {
             "name": "Nom de la zona",
             "switch": "Interruptor de reg",
@@ -74,7 +68,7 @@
         },
         "reconfigure": {
           "title": "Canvia la zona",
-          "description": "Per regar una zona amb diversos interruptors, primer crea un grup: Configuració > Dispositius i serveis > Ajudants > Crea un ajudant > Grup > Grup d'interruptors. Deixa desactivada l'opció «Totes les entitats» i selecciona el grup a sota. Un grup no avisa si falla un sol interruptor. [Sobre els grups]({group_url}).",
+          "description": "Per regar una zona amb diversos interruptors, primer crea un grup: Configuració > Dispositius i serveis > Ajudants > Crea un ajudant > Grup > Grup d'interruptors. Activa l'opció «Totes les entitats» i selecciona el grup a sota. Així el grup només compta com a encès mentre tots els interruptors estan encesos, i es detecta si un de sol s'apaga o falla. [Sobre els grups]({group_url}).",
           "data": {
             "name": "Nom de la zona",
             "switch": "Interruptor de reg"
@@ -91,20 +85,6 @@
       },
       "abort": {
         "reconfigure_successful": "Zona desada."
-      }
-    }
-  },
-  "selector": {
-    "solar_source": {
-      "options": {
-        "irradiance": "Irradiància solar integrada (Open-Meteo)",
-        "pv": "Les meves plaques solars (sensor d'energia)"
-      }
-    },
-    "rain_source": {
-      "options": {
-        "open_meteo": "Dades meteorològiques d'Open-Meteo",
-        "sensor": "El meu sensor de pluja"
       }
     }
   },
@@ -226,6 +206,12 @@
       },
       "use_default": {
         "name": "Fes servir la configuració de {default_name}"
+      },
+      "keep_switches_on": {
+        "name": "Torna a encendre interruptors"
+      },
+      "notify_switch_off": {
+        "name": "Avisa d'apagades"
       }
     },
     "time": {

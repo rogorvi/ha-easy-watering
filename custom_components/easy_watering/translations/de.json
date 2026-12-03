@@ -4,18 +4,16 @@
       "user": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Quelle der Solardaten",
-          "pv_sensor": "PV-Energiesensor",
-          "rain_source": "Quelle der Regendaten",
-          "rain_sensor": "Regensensor",
+          "default_name": "Name der Standardzone",
+          "pv_sensor": "Solarenergie-Sensor (optional)",
+          "rain_sensor": "Regensensor (optional)",
           "default_switch": "Bewässerungsschalter der Standardzone (optional)",
           "notify_targets": "Zu benachrichtigende Telefone (optional)"
         },
         "data_description": {
-          "solar_source": "Wird von Zonen genutzt, die nach Solarenergie bewässern. Ein Wechsel löscht den Solarverlauf und die Schwellenwerte.",
-          "pv_sensor": "Nur für Solarmodule: ein Sensor mit der insgesamt erzeugten Energie (Wh, kWh oder MWh). Täglich zurückgesetzte Sensoren funktionieren auch.",
-          "rain_source": "Wird für die Regengrenzen genutzt. Open-Meteo liefert die Schätzung eines Wettermodells für deinen Wohnort.",
-          "rain_sensor": "Nur für deinen eigenen Regensensor: ein Sensor mit wachsender Regensumme (mm, cm oder in). Täglich zurückgesetzte Summen funktionieren auch, Sensoren für die Regenintensität nicht.",
+          "default_name": "Die Standardzone enthält die Einstellungen, die andere Zonen gemeinsam nutzen können. Hier kannst du sie umbenennen.",
+          "pv_sensor": "Ein Sensor mit der gesamten Energie deiner Solaranlage (Wh, kWh oder MWh); täglich zurückgesetzte Sensoren funktionieren auch. Bleibt das Feld leer, wird die integrierte Sonneneinstrahlung von Open-Meteo verwendet. Eine Änderung löscht Solarverlauf und Schwellenwerte.",
+          "rain_sensor": "Ein Sensor mit einer wachsenden Regensumme (mm, cm oder in); täglich zurückgesetzte Summen funktionieren auch, Regenraten-Sensoren nicht. Bleibt das Feld leer, werden die Wetterdaten von Open-Meteo für deinen Standort verwendet.",
           "default_switch": "Wähle einen Schalter, wenn die Standardzone mit eigenen Einstellungen wie jede Zone auch bewässern soll. Leer lassen, wenn sie nur Einstellungen für andere Zonen liefert. Für mehrere Schalter eine Schaltergruppe wählen.",
           "notify_targets": "Fehlermeldungen erscheinen immer als Benachrichtigung in Home Assistant. Hier ausgewählte Telefone erhalten sie zusätzlich. Ein Telefon erscheint in der Liste, wenn die Home-Assistant-App darauf Benachrichtigungen senden darf."
         }
@@ -23,26 +21,22 @@
       "reconfigure": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Quelle der Solardaten",
-          "pv_sensor": "PV-Energiesensor",
-          "rain_source": "Quelle der Regendaten",
-          "rain_sensor": "Regensensor",
+          "default_name": "Name der Standardzone",
+          "pv_sensor": "Solarenergie-Sensor (optional)",
+          "rain_sensor": "Regensensor (optional)",
           "default_switch": "Bewässerungsschalter der Standardzone (optional)",
           "notify_targets": "Zu benachrichtigende Telefone (optional)"
         },
         "data_description": {
-          "solar_source": "Wird von Zonen genutzt, die nach Solarenergie bewässern. Ein Wechsel löscht den Solarverlauf und die Schwellenwerte.",
-          "pv_sensor": "Nur für Solarmodule: ein Sensor mit der insgesamt erzeugten Energie (Wh, kWh oder MWh). Täglich zurückgesetzte Sensoren funktionieren auch.",
-          "rain_source": "Wird für die Regengrenzen genutzt. Open-Meteo liefert die Schätzung eines Wettermodells für deinen Wohnort.",
-          "rain_sensor": "Nur für deinen eigenen Regensensor: ein Sensor mit wachsender Regensumme (mm, cm oder in). Täglich zurückgesetzte Summen funktionieren auch, Sensoren für die Regenintensität nicht.",
+          "default_name": "Die Standardzone enthält die Einstellungen, die andere Zonen gemeinsam nutzen können. Hier kannst du sie umbenennen.",
+          "pv_sensor": "Ein Sensor mit der gesamten Energie deiner Solaranlage (Wh, kWh oder MWh); täglich zurückgesetzte Sensoren funktionieren auch. Bleibt das Feld leer, wird die integrierte Sonneneinstrahlung von Open-Meteo verwendet. Eine Änderung löscht Solarverlauf und Schwellenwerte.",
+          "rain_sensor": "Ein Sensor mit einer wachsenden Regensumme (mm, cm oder in); täglich zurückgesetzte Summen funktionieren auch, Regenraten-Sensoren nicht. Bleibt das Feld leer, werden die Wetterdaten von Open-Meteo für deinen Standort verwendet.",
           "default_switch": "Wähle einen Schalter, wenn die Standardzone mit eigenen Einstellungen wie jede Zone auch bewässern soll. Leer lassen, wenn sie nur Einstellungen für andere Zonen liefert. Für mehrere Schalter eine Schaltergruppe wählen.",
           "notify_targets": "Fehlermeldungen erscheinen immer als Benachrichtigung in Home Assistant. Hier ausgewählte Telefone erhalten sie zusätzlich. Ein Telefon erscheint in der Liste, wenn die Home-Assistant-App darauf Benachrichtigungen senden darf."
         }
       }
     },
     "error": {
-      "pv_sensor_required": "Wähle den PV-Energiesensor.",
-      "rain_sensor_required": "Wähle den Regensensor.",
       "switch_in_use": "Eine Zone verwendet diesen Schalter bereits.",
       "own_switch": "Wähle den Schalter deiner Bewässerungsanlage, keine Einstellung von Easy watering."
     },
@@ -61,7 +55,7 @@
       "step": {
         "user": {
           "title": "Bewässerungszone hinzufügen",
-          "description": "Um eine Zone mit mehreren Schaltern zu bewässern, erstelle zuerst eine Gruppe: Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Gruppe > Schaltergruppe. Lasse „Alle Entitäten“ ausgeschaltet und wähle unten die Gruppe. Eine Gruppe meldet nicht, wenn ein einzelner Schalter ausfällt. [Über Gruppen]({group_url}).",
+          "description": "Um eine Zone mit mehreren Schaltern zu bewässern, erstelle zuerst eine Gruppe: Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Gruppe > Schaltergruppe. Schalte „Alle Entitäten“ ein und wähle unten die Gruppe. Die Gruppe gilt dann nur als eingeschaltet, solange alle ihre Schalter eingeschaltet sind. So wird bemerkt, wenn ein einzelner Schalter ausgeht oder ausfällt. [Über Gruppen]({group_url}).",
           "data": {
             "name": "Name der Zone",
             "switch": "Bewässerungsschalter",
@@ -74,7 +68,7 @@
         },
         "reconfigure": {
           "title": "Zone ändern",
-          "description": "Um eine Zone mit mehreren Schaltern zu bewässern, erstelle zuerst eine Gruppe: Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Gruppe > Schaltergruppe. Lasse „Alle Entitäten“ ausgeschaltet und wähle unten die Gruppe. Eine Gruppe meldet nicht, wenn ein einzelner Schalter ausfällt. [Über Gruppen]({group_url}).",
+          "description": "Um eine Zone mit mehreren Schaltern zu bewässern, erstelle zuerst eine Gruppe: Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Gruppe > Schaltergruppe. Schalte „Alle Entitäten“ ein und wähle unten die Gruppe. Die Gruppe gilt dann nur als eingeschaltet, solange alle ihre Schalter eingeschaltet sind. So wird bemerkt, wenn ein einzelner Schalter ausgeht oder ausfällt. [Über Gruppen]({group_url}).",
           "data": {
             "name": "Name der Zone",
             "switch": "Bewässerungsschalter"
@@ -91,20 +85,6 @@
       },
       "abort": {
         "reconfigure_successful": "Zone gespeichert."
-      }
-    }
-  },
-  "selector": {
-    "solar_source": {
-      "options": {
-        "irradiance": "Integrierte Sonneneinstrahlung (Open-Meteo)",
-        "pv": "Meine Solarmodule (Energiesensor)"
-      }
-    },
-    "rain_source": {
-      "options": {
-        "open_meteo": "Wetterdaten von Open-Meteo",
-        "sensor": "Mein Regensensor"
       }
     }
   },
@@ -226,6 +206,12 @@
       },
       "use_default": {
         "name": "Einstellungen von {default_name} verwenden"
+      },
+      "keep_switches_on": {
+        "name": "Schalter wieder einschalten"
+      },
+      "notify_switch_off": {
+        "name": "Abschaltungen melden"
       }
     },
     "time": {

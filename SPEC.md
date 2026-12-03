@@ -1,6 +1,6 @@
 # Easy watering: specification
 
-Version 1.0.0. Date: 2026-11-29. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
+Version 1.1.0. Date: 2026-12-02. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
 
 ## 1. Goal
 A simple, configurable, UI-only Home Assistant custom integration (HACS) that schedules plant irrigation per zone and drives the irrigation switches itself. It aims to simulate the decisions a person takes when watering plants.
@@ -13,17 +13,20 @@ A simple, configurable, UI-only Home Assistant custom integration (HACS) that sc
 | Input | Notes |
 |---|---|
 | Pause until | datetime; a past value means not paused |
-| Rain source | one of: Open-Meteo precipitation (default) or a cumulative rain sensor (mm, cm, in); applies to all zones |
+| Rain sensor | optional cumulative rain sensor (mm, cm, in); empty = Open-Meteo precipitation; applies to all zones |
 | Default zone | present from installation; holds zone settings |
 | Default zone irrigation switch | optional; set in the integration setup |
-| Solar source | built-in irradiance (Open-Meteo, kWh/m2, default) or a cumulative PV energy sensor (kWh) |
+| Solar energy sensor | optional cumulative PV energy sensor (kWh); empty = built-in irradiance (Open-Meteo, kWh/m2) |
+| Default zone name | text in the setup, prefilled with the translated "Default zone"; a rename on the device page wins until the setup name is changed |
 | Show dashboard explanations | switch, on by default; kept across restarts |
+| Turn switches back on | switch, on by default; see section 9 |
+| Notify about switch-offs | switch, on by default; see section 9 |
 | Phones to notify | optional, any number of Home Assistant Companion app notify entities; see section 9 |
 
 ## 4. Zone inputs
 | Input | Default | Notes |
 |---|---|---|
-| Irrigation switch | required | HA switch entity; on = irrigating. Several switches: use a Home Assistant switch group |
+| Irrigation switch | required | HA switch entity; on = irrigating. Several switches: use a Home Assistant switch group with "All entities" on |
 | Use default zone settings | on for new zones | takes all settings below except the switch and pauses from the default zone |
 | Rain limit | 0 (off) | mm |
 | Offsets (start time, duration, rain limit, solar threshold) | 0 | only for zones using the default settings; see 7b |
@@ -104,9 +107,14 @@ Two run-alone zones, 30 min each, start 07:00, end-by 07:30, protect on: first 0
 
 ## 9. Valve failures and manual use
 - Confirm the switch changed state; retry; on failure set error status and notify. Always retry switching off.
-- Manual off during a run ends it, with no resume.
+- Switched off by something else during a scheduled or Run now irrigation: with "Turn switches back on", turn it on again and continue with the time left; without it, end the irrigation. The same applies to a switch that returns from unavailable in the off state.
+- Irrigation started by hand ends when the switch is turned off. Returning from unavailable follows the rule above.
+- Never turned back on when paused, stopped, past end-by, or with at most 60 s (and at most 5% of the duration) left: the run then counts as complete.
+- At most one turn-on per 60 s. Going off again within 60 s of being turned back on, 5 times in a row, ends the run with an error and always notifies.
+- "Notify about switch-offs": notify when a switch is turned back on, or left off because that setting is off. Same channels as errors. It does not replace an error notification.
 - Manual on outside a run: switched off after the zone duration. It counts as irrigation under the 50% rule. Scheduled run-alone zones wait for it.
 - Errors: switch does not turn on, does not turn off, becomes unavailable while irrigating, or is unavailable for 5 minutes when irrigation is due.
+- Each notification links to the Easy watering dashboard (found by its strategy; no link if none exists): a Markdown link in Home Assistant, and for phones the notify service of that phone with `url` and `clickAction` (fallback: `notify.send_message`, without a link).
 - Each error creates a notification in Home Assistant and sends the same message to every selected phone (action `notify.send_message`). A phone that cannot be reached is logged and does not delay the others.
 
 ## 10. Outputs per zone
@@ -139,10 +147,11 @@ Custom dashboard strategy shipped with the integration, built-in cards only: ove
 - Stop also cancels a run that is waiting in the queue.
 - A switch that is unavailable for 5 minutes when needed raises an error and a notification.
 - After an interruption, a run started by hand resumes like any other.
-- Changing the solar source clears solar history and thresholds.
+- Changing the solar source (adding or removing the sensor) clears solar history and thresholds.
 
 ## 14. Not included
 Real solar peak start, general skip conditions other than rain, rain forecast, weather adjustment, protection while Home Assistant is down, pump or master valve, flow meter, cycle and soak, separate zone enable toggle.
 
 ## 15. Release
+- Installation (README, lead with it): search in the Home Assistant Marketplace (2026.11+); custom repository ("Add from link") as fallback; by hand. The install section sits between `ha-marketplace:exclude` markers, since the Marketplace shows the README below its install button.
 - HACS: repository with README, license, `hacs.json`, brand icon, description, topics and issues enabled; HACS and hassfest checks passing; a GitHub release per version.

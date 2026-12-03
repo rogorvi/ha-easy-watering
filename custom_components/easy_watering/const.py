@@ -6,11 +6,12 @@ from homeassistant.const import Platform
 
 DOMAIN = "easy_watering"
 NAME = "Easy watering"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 SUBENTRY_ZONE = "zone"
 CONF_SOLAR_SOURCE = "solar_source"
 CONF_PV_SENSOR = "pv_sensor"
+CONF_DEFAULT_NAME = "default_name"
 CONF_SWITCH = "switch"
 CONF_USE_DEFAULT = "use_default"
 CONF_RAIN_SOURCE = "rain_source"

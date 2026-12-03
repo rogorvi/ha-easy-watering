@@ -35,7 +35,7 @@ class IrrigationEntity(Entity):
             owner, name, model = controller.entry.entry_id, NAME, "controller"
         elif zone_id == DEFAULT_ZONE:
             owner = f"{controller.entry.entry_id}_{DEFAULT_ZONE}"
-            name, model = controller.texts("default_zone"), "default"
+            name, model = controller.default_name, "default"
         else:
             owner, model = zone_id, "zone"
             name = controller.engine.zones[zone_id].name

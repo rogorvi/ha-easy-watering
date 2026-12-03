@@ -371,8 +371,9 @@ def test_hand_on_is_switched_off_after_duration():
     assert zone.state.last_counted_day == DAY
 
 
-def test_hand_off_ends_the_run():
+def test_hand_off_ends_the_run_if_not_turning_back_on():
     world = World()
+    world.engine.keep_on = False
     world.add("lawn")
     world.run_to("07:10")
     world.flip("lawn", False)

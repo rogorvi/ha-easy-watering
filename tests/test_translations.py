@@ -1,6 +1,6 @@
 """Every language has the same texts as English, and they can be shown."""
 
-from datetime import time
+from datetime import time, timedelta
 import json
 from pathlib import Path
 import re
@@ -123,6 +123,16 @@ def situations():
     yield world
     world.apply(world.engine.set_global_pause(at("21:00"), world.now))
     yield world
+
+    other = World("06:59")
+    other.add("lawn")
+    other.run_to("07:05")
+    other.flip("lawn", False)
+    other.now += timedelta(seconds=10)
+    other.flip("lawn", False)  # now waiting to turn it back on
+    yield other
+    other.engine.zones["lawn"].state.error = "keeps_off"
+    yield other
 
     broken = World("06:59")
     broken.add("a_zone_with_a_rather_long_name")

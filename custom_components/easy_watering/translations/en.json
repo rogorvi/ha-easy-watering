@@ -4,18 +4,16 @@
       "user": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Solar data source",
-          "pv_sensor": "PV energy sensor",
-          "rain_source": "Rain data source",
-          "rain_sensor": "Rain sensor",
+          "default_name": "Default zone name",
+          "pv_sensor": "Solar energy sensor (optional)",
+          "rain_sensor": "Rain sensor (optional)",
           "default_switch": "Default zone irrigation switch (optional)",
           "notify_targets": "Phones to notify (optional)"
         },
         "data_description": {
-          "solar_source": "Used by zones that irrigate based on solar energy. Changing it clears solar history and thresholds.",
-          "pv_sensor": "Only for solar panels: a sensor with the total energy produced (Wh, kWh or MWh). Daily-resetting sensors work too.",
-          "rain_source": "Used by rain limits. Open-Meteo gives a weather model estimate for your home location.",
-          "rain_sensor": "Only for your own rain sensor: a sensor with a growing rain total (mm, cm or in). Daily-resetting totals work too; rain rate sensors do not.",
+          "default_name": "The Default zone holds the settings that other zones can share. You can rename it here.",
+          "pv_sensor": "A sensor with the total energy produced by your solar panels (Wh, kWh or MWh); daily-resetting sensors work too. If left empty, the built-in solar irradiance from Open-Meteo is used. Changing it clears solar history and thresholds.",
+          "rain_sensor": "A sensor with a growing rain total (mm, cm or in); daily-resetting totals work too, rain rate sensors do not. If left empty, Open-Meteo weather data for your home location is used.",
           "default_switch": "Choose a switch if the Default zone should also water, with its own settings, like any zone. Leave empty if it only provides settings to other zones. For several switches, select a switch group.",
           "notify_targets": "Error messages always appear as a notification in Home Assistant. Phones selected here receive them too. A phone is listed when the Home Assistant app on it is allowed to send notifications."
         }
@@ -23,26 +21,22 @@
       "reconfigure": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Solar data source",
-          "pv_sensor": "PV energy sensor",
-          "rain_source": "Rain data source",
-          "rain_sensor": "Rain sensor",
+          "default_name": "Default zone name",
+          "pv_sensor": "Solar energy sensor (optional)",
+          "rain_sensor": "Rain sensor (optional)",
           "default_switch": "Default zone irrigation switch (optional)",
           "notify_targets": "Phones to notify (optional)"
         },
         "data_description": {
-          "solar_source": "Used by zones that irrigate based on solar energy. Changing it clears solar history and thresholds.",
-          "pv_sensor": "Only for solar panels: a sensor with the total energy produced (Wh, kWh or MWh). Daily-resetting sensors work too.",
-          "rain_source": "Used by rain limits. Open-Meteo gives a weather model estimate for your home location.",
-          "rain_sensor": "Only for your own rain sensor: a sensor with a growing rain total (mm, cm or in). Daily-resetting totals work too; rain rate sensors do not.",
+          "default_name": "The Default zone holds the settings that other zones can share. You can rename it here.",
+          "pv_sensor": "A sensor with the total energy produced by your solar panels (Wh, kWh or MWh); daily-resetting sensors work too. If left empty, the built-in solar irradiance from Open-Meteo is used. Changing it clears solar history and thresholds.",
+          "rain_sensor": "A sensor with a growing rain total (mm, cm or in); daily-resetting totals work too, rain rate sensors do not. If left empty, Open-Meteo weather data for your home location is used.",
           "default_switch": "Choose a switch if the Default zone should also water, with its own settings, like any zone. Leave empty if it only provides settings to other zones. For several switches, select a switch group.",
           "notify_targets": "Error messages always appear as a notification in Home Assistant. Phones selected here receive them too. A phone is listed when the Home Assistant app on it is allowed to send notifications."
         }
       }
     },
     "error": {
-      "pv_sensor_required": "Select the PV energy sensor.",
-      "rain_sensor_required": "Select the rain sensor.",
       "switch_in_use": "A zone already uses this switch.",
       "own_switch": "Choose the switch of your irrigation hardware, not an Easy watering setting."
     },
@@ -61,7 +55,7 @@
       "step": {
         "user": {
           "title": "Add irrigation zone",
-          "description": "To water one zone with several switches, first create a switch group: Settings > Devices & services > Helpers > Create helper > Group > Switch group. Leave \"All entities\" off, then select the group below. A group does not report a single switch that fails. [About groups]({group_url}).",
+          "description": "To water one zone with several switches, first create a switch group: Settings > Devices & services > Helpers > Create helper > Group > Switch group. Turn \"All entities\" on, then select the group below. The group then counts as on only while all its switches are on, so a single switch that turns off or fails is noticed. [About groups]({group_url}).",
           "data": {
             "name": "Zone name",
             "switch": "Irrigation switch",
@@ -74,7 +68,7 @@
         },
         "reconfigure": {
           "title": "Change zone",
-          "description": "To water one zone with several switches, first create a switch group: Settings > Devices & services > Helpers > Create helper > Group > Switch group. Leave \"All entities\" off, then select the group below. A group does not report a single switch that fails. [About groups]({group_url}).",
+          "description": "To water one zone with several switches, first create a switch group: Settings > Devices & services > Helpers > Create helper > Group > Switch group. Turn \"All entities\" on, then select the group below. The group then counts as on only while all its switches are on, so a single switch that turns off or fails is noticed. [About groups]({group_url}).",
           "data": {
             "name": "Zone name",
             "switch": "Irrigation switch"
@@ -91,20 +85,6 @@
       },
       "abort": {
         "reconfigure_successful": "Zone saved."
-      }
-    }
-  },
-  "selector": {
-    "solar_source": {
-      "options": {
-        "irradiance": "Built-in solar irradiance (Open-Meteo)",
-        "pv": "My solar panels (energy sensor)"
-      }
-    },
-    "rain_source": {
-      "options": {
-        "open_meteo": "Open-Meteo weather data",
-        "sensor": "My rain sensor"
       }
     }
   },
@@ -226,6 +206,12 @@
       },
       "use_default": {
         "name": "Use {default_name} settings"
+      },
+      "keep_switches_on": {
+        "name": "Turn switches back on"
+      },
+      "notify_switch_off": {
+        "name": "Notify about switch-offs"
       }
     },
     "time": {

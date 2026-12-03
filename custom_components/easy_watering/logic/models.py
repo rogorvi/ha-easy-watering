@@ -129,6 +129,10 @@ class Run:
     interrupted_at: datetime | None = None
     recovery_since: datetime | None = None
     unavailable_since: datetime | None = None
+    # A switch that was turned off during the run, and is being turned on again.
+    restart_due: datetime | None = None  # waiting until then
+    restarted_at: datetime | None = None  # the last time it was turned back on
+    quick_offs: int = 0  # times in a row it went off again straight away
 
 
 @dataclass

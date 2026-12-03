@@ -13,13 +13,14 @@ from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
 )
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.sun import get_astral_event_date
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 
 from .const import (
     CONF_DEFAULT_SWITCH,
@@ -58,6 +59,9 @@ from .weather import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Messages about a switch that something else turned off.
+SWITCH_OFF_NOTICES = ("turned_back_on", "left_off")
 
 
 def _stores(hass: HomeAssistant, entry_id: str) -> tuple[Store, Store]:
@@ -120,7 +124,7 @@ class Controller:
             load_texts, self.hass.config.language
         )
         self.default_name = default_zone_name(
-            self.hass, self.entry.entry_id, self.texts("default_zone")
+            self.hass, self.entry, self.texts("default_zone")
         )
         data = await self._store.async_load() or {}
         stored = await self._solar_store.async_load() or {}
@@ -300,13 +304,10 @@ class Controller:
             if action.kind == "notify":
                 message = self.texts(f"notify.{action.message}", zone=zone.name)
                 _LOGGER.warning(message)
-                persistent_notification.async_create(
-                    self.hass, message, title=NAME,
-                    notification_id=f"{DOMAIN}_{action.zone_id}",
-                )
-                # One task each: a slow phone must not delay the others.
-                for target in self.notify_targets:
-                    self.hass.async_create_task(self._async_notify(target, message))
+                notification_id = f"{DOMAIN}_{action.zone_id}"
+                if action.message in SWITCH_OFF_NOTICES:
+                    notification_id += "_switch_off"  # must not replace an error
+                self.hass.async_create_task(self._async_deliver(message, notification_id))
             else:
                 # Not eager: state changes must not re-enter this loop.
                 self.hass.async_create_task(
@@ -323,8 +324,62 @@ class Controller:
         except Exception:  # the engine notices the missing change and retries
             _LOGGER.exception("Calling switch.%s for %s failed", service, entity_id)
 
-    async def _async_notify(self, entity_id: str, message: str) -> None:
+    async def _async_dashboard_path(self) -> str | None:
+        """Where the Easy watering dashboard is, if the user has created one."""
         try:
+            lovelace = self.hass.data.get("lovelace")
+            for url_path, dashboard in list(getattr(lovelace, "dashboards", {}).items()):
+                try:
+                    config = await dashboard.async_load(False)
+                except Exception:  # not stored yet, or a broken file
+                    continue
+                if (config.get("strategy") or {}).get("type") == "custom:easy-watering":
+                    return f"/{url_path}" if url_path else "/lovelace"
+        except Exception:
+            _LOGGER.debug("Looking for the dashboard failed", exc_info=True)
+        return None
+
+    async def _async_deliver(self, message: str, notification_id: str) -> None:
+        """Show the notification in Home Assistant and send it to the phones."""
+        path = await self._async_dashboard_path()
+        shown = message
+        if path:
+            shown = f"{message}\n\n[{self.texts('notify.open_dashboard')}]({path})"
+        persistent_notification.async_create(
+            self.hass, shown, title=NAME, notification_id=notification_id
+        )
+        # One task each: a slow phone must not delay the others.
+        for target in self.notify_targets:
+            self.hass.async_create_task(self._async_notify(target, message, path))
+
+    def _legacy_service(self, entity_id: str) -> str | None:
+        """The notify service of a phone, which can carry a link to open."""
+        entry = er.async_get(self.hass).async_get(entity_id)
+        phone = entry and entry.config_entry_id
+        phone = phone and self.hass.config_entries.async_get_entry(phone)
+        name = phone and phone.data.get("device_name")
+        if name and self.hass.services.has_service("notify", f"mobile_app_{slugify(name)}"):
+            return f"mobile_app_{slugify(name)}"
+        return None
+
+    async def _async_notify(
+        self, entity_id: str, message: str, path: str | None = None
+    ) -> None:
+        try:
+            service = self._legacy_service(entity_id) if path else None
+            if service:
+                # Tapping the notification opens the dashboard.
+                await self.hass.services.async_call(
+                    "notify",
+                    service,
+                    {
+                        "title": NAME,
+                        "message": message,
+                        "data": {"url": path, "clickAction": path},
+                    },
+                    blocking=True,
+                )
+                return
             await self.hass.services.async_call(
                 "notify",
                 "send_message",
@@ -458,6 +513,17 @@ class Controller:
         self.show_explanations = show
         self._save_if_needed()
         self.refresh()
+
+    @callback
+    def set_keep_on(self, on: bool) -> None:
+        """Turn switches back on if something else turns them off."""
+        self.engine.keep_on = on
+        self._after_change()
+
+    @callback
+    def set_notify_switch_off(self, on: bool) -> None:
+        self.engine.notify_switch_off = on
+        self._after_change()
 
     @callback
     def set_pause(self, zone_id: str | None, until: datetime | None) -> None:

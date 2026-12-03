@@ -75,6 +75,12 @@
       },
       "use_default": {
         "default": "mdi:content-copy"
+      },
+      "keep_switches_on": {
+        "default": "mdi:restart"
+      },
+      "notify_switch_off": {
+        "default": "mdi:bell-ring-outline"
       }
     },
     "number": {

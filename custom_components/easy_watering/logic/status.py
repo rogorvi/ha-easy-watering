@@ -14,7 +14,7 @@ from .texts import Texts, load
 MAX_TEXT = 255
 SEARCH_DAYS = 400
 
-_ERRORS = ("on_failed", "off_failed", "unavailable")
+_ERRORS = ("on_failed", "off_failed", "unavailable", "keeps_off")
 # Reasons a scheduled run did not happen, and a run ended early.
 _SKIPPED = (
     "user_skip", "user_stop", "paused", "missed", "start_after_end",
@@ -237,7 +237,8 @@ def _view(engine, zone, now, request, schedule, t: Texts) -> ZoneView:
 
     if active:
         if run.phase == Phase.STARTING:
-            return done(Status.IRRIGATING, t("status.starting"))
+            key = "status.switched_off" if run.restart_due else "status.starting"
+            return done(Status.IRRIGATING, t(key))
         if run.phase == Phase.RECOVERING:
             return done(Status.IRRIGATING, t("status.recovering"))
         how = {RunKind.MANUAL: "_manual", RunKind.RUN_NOW: "_run_now"}

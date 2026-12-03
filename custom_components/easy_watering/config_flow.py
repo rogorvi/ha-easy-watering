@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, selector
 
 from .const import (
+    CONF_DEFAULT_NAME,
     CONF_DEFAULT_SWITCH,
     CONF_NOTIFY_TARGETS,
     CONF_PV_SENSOR,
@@ -32,7 +33,7 @@ from .const import (
 )
 from .logic.models import RainSource, SolarSource
 from .logic.texts import load as load_texts
-from .names import default_zone_name
+from .names import clear_device_rename, default_zone_name
 
 CONF_NAME = "name"
 
@@ -40,25 +41,11 @@ CONF_NAME = "name"
 def _setup_schema() -> vol.Schema:
     return vol.Schema(
         {
-            vol.Required(
-                CONF_SOLAR_SOURCE, default=SolarSource.IRRADIANCE.value
-            ): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[source.value for source in SolarSource],
-                    translation_key=CONF_SOLAR_SOURCE,
-                )
-            ),
+            vol.Optional(CONF_DEFAULT_NAME): selector.TextSelector(),
+            # Left empty: Open-Meteo supplies the data.
             vol.Optional(CONF_PV_SENSOR): selector.EntitySelector(
                 selector.EntitySelectorConfig(
                     filter={"domain": "sensor", "device_class": "energy"}
-                )
-            ),
-            vol.Required(
-                CONF_RAIN_SOURCE, default=RainSource.OPEN_METEO.value
-            ): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[source.value for source in RainSource],
-                    translation_key=CONF_RAIN_SOURCE,
                 )
             ),
             vol.Optional(CONF_RAIN_SENSOR): selector.EntitySelector(
@@ -97,11 +84,31 @@ def _setup_errors(
             sub.data.get(CONF_SWITCH) == switch for sub in entry.subentries.values()
         ):
             errors[CONF_DEFAULT_SWITCH] = "switch_in_use"
-    if data[CONF_SOLAR_SOURCE] == SolarSource.PV and not data.get(CONF_PV_SENSOR):
-        errors[CONF_PV_SENSOR] = "pv_sensor_required"
-    if data[CONF_RAIN_SOURCE] == RainSource.SENSOR and not data.get(CONF_RAIN_SENSOR):
-        errors[CONF_RAIN_SENSOR] = "rain_sensor_required"
     return errors
+
+
+def _stored(data: dict[str, Any]) -> dict[str, Any]:
+    """What is saved: the sources follow from which sensors are chosen."""
+    data = {key: value for key, value in data.items() if value not in (None, "", [])}
+    if name := str(data.get(CONF_DEFAULT_NAME, "")).strip():
+        data[CONF_DEFAULT_NAME] = name
+    data[CONF_SOLAR_SOURCE] = (
+        SolarSource.PV if data.get(CONF_PV_SENSOR) else SolarSource.IRRADIANCE
+    ).value
+    data[CONF_RAIN_SOURCE] = (
+        RainSource.SENSOR if data.get(CONF_RAIN_SENSOR) else RainSource.OPEN_METEO
+    ).value
+    return data
+
+
+def _shown(data: dict[str, Any]) -> dict[str, Any]:
+    """Values to suggest in the form."""
+    shown = dict(data)
+    if shown.get(CONF_SOLAR_SOURCE) != SolarSource.PV:
+        shown.pop(CONF_PV_SENSOR, None)
+    if shown.get(CONF_RAIN_SOURCE) != RainSource.SENSOR:
+        shown.pop(CONF_RAIN_SENSOR, None)
+    return shown
 
 
 class EasyWateringConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -121,7 +128,12 @@ class EasyWateringConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None and not (
             errors := _setup_errors(self.hass, user_input)
         ):
-            return self.async_create_entry(title=NAME, data=user_input)
+            return self.async_create_entry(title=NAME, data=_stored(user_input))
+        if user_input is None:
+            texts = await self.hass.async_add_executor_job(
+                load_texts, self.hass.config.language
+            )
+            user_input = {CONF_DEFAULT_NAME: texts("default_zone")}
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(_setup_schema(), user_input),
@@ -133,16 +145,27 @@ class EasyWateringConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
+        current: dict[str, Any] = {}
         if user_input is not None and not (
             errors := _setup_errors(self.hass, user_input, entry)
         ):
+            new = _stored(user_input)
+            if new.get(CONF_DEFAULT_NAME) != entry.data.get(CONF_DEFAULT_NAME):
+                clear_device_rename(self.hass, entry)
             # The update listener reloads the integration.
-            self.hass.config_entries.async_update_entry(entry, data=user_input)
+            self.hass.config_entries.async_update_entry(entry, data=new)
             return self.async_abort(reason="reconfigure_successful")
+        if user_input is None:
+            texts = await self.hass.async_add_executor_job(
+                load_texts, self.hass.config.language
+            )
+            current = {CONF_DEFAULT_NAME: default_zone_name(
+                self.hass, entry, texts("default_zone")
+            )} | _shown(dict(entry.data))
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
-                _setup_schema(), user_input or dict(entry.data)
+                _setup_schema(), user_input or current
             ),
             errors=errors,
         )
@@ -165,14 +188,13 @@ class ZoneSubentryFlow(ConfigSubentryFlow):
         return errors
 
     async def _async_placeholders(self) -> dict[str, str]:
-        entry_id = self._get_entry().entry_id
         texts = await self.hass.async_add_executor_job(
             load_texts, self.hass.config.language
         )
         return {
             "group_url": GROUP_URL,
             "default_name": default_zone_name(
-                self.hass, entry_id, texts("default_zone")
+                self.hass, self._get_entry(), texts("default_zone")
             ),
         }
 

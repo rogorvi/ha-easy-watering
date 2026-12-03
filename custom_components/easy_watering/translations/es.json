@@ -4,18 +4,16 @@
       "user": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Fuente de datos solares",
-          "pv_sensor": "Sensor de energía fotovoltaica",
-          "rain_source": "Fuente de datos de lluvia",
-          "rain_sensor": "Sensor de lluvia",
+          "default_name": "Nombre de la zona predeterminada",
+          "pv_sensor": "Sensor de energía solar (opcional)",
+          "rain_sensor": "Sensor de lluvia (opcional)",
           "default_switch": "Interruptor de riego de la zona predeterminada (opcional)",
           "notify_targets": "Móviles a los que avisar (opcional)"
         },
         "data_description": {
-          "solar_source": "La usan las zonas que riegan según la energía solar. Al cambiarla se borran el historial solar y los umbrales.",
-          "pv_sensor": "Solo para paneles solares: un sensor con la energía total producida (Wh, kWh o MWh). También sirven los sensores que se reinician cada día.",
-          "rain_source": "La usan los límites de lluvia. Open-Meteo da una estimación de un modelo meteorológico para la ubicación de tu casa.",
-          "rain_sensor": "Solo para tu propio sensor de lluvia: un sensor con un total de lluvia creciente (mm, cm o in). También sirven los totales que se reinician cada día; los sensores de intensidad de lluvia no.",
+          "default_name": "La zona predeterminada guarda los ajustes que otras zonas pueden compartir. Aquí puedes cambiarle el nombre.",
+          "pv_sensor": "Un sensor con la energía total producida por tus paneles solares (Wh, kWh o MWh); también sirven los que se reinician cada día. Si lo dejas vacío, se usa la irradiancia solar integrada de Open-Meteo. Cambiarlo borra el historial solar y los umbrales.",
+          "rain_sensor": "Un sensor con un total de lluvia creciente (mm, cm o in); también sirven los totales que se reinician cada día, pero no los sensores de intensidad. Si lo dejas vacío, se usan los datos meteorológicos de Open-Meteo para tu ubicación.",
           "default_switch": "Elige un interruptor si la zona predeterminada también debe regar, con sus propios ajustes, como cualquier zona. Déjalo vacío si solo aporta ajustes a otras zonas. Para varios interruptores, selecciona un grupo de interruptores.",
           "notify_targets": "Los errores aparecen siempre como notificación en Home Assistant. Los móviles que selecciones aquí también los reciben. Un móvil aparece en la lista cuando la aplicación de Home Assistant instalada en él tiene permiso para enviar notificaciones."
         }
@@ -23,26 +21,22 @@
       "reconfigure": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Fuente de datos solares",
-          "pv_sensor": "Sensor de energía fotovoltaica",
-          "rain_source": "Fuente de datos de lluvia",
-          "rain_sensor": "Sensor de lluvia",
+          "default_name": "Nombre de la zona predeterminada",
+          "pv_sensor": "Sensor de energía solar (opcional)",
+          "rain_sensor": "Sensor de lluvia (opcional)",
           "default_switch": "Interruptor de riego de la zona predeterminada (opcional)",
           "notify_targets": "Móviles a los que avisar (opcional)"
         },
         "data_description": {
-          "solar_source": "La usan las zonas que riegan según la energía solar. Al cambiarla se borran el historial solar y los umbrales.",
-          "pv_sensor": "Solo para paneles solares: un sensor con la energía total producida (Wh, kWh o MWh). También sirven los sensores que se reinician cada día.",
-          "rain_source": "La usan los límites de lluvia. Open-Meteo da una estimación de un modelo meteorológico para la ubicación de tu casa.",
-          "rain_sensor": "Solo para tu propio sensor de lluvia: un sensor con un total de lluvia creciente (mm, cm o in). También sirven los totales que se reinician cada día; los sensores de intensidad de lluvia no.",
+          "default_name": "La zona predeterminada guarda los ajustes que otras zonas pueden compartir. Aquí puedes cambiarle el nombre.",
+          "pv_sensor": "Un sensor con la energía total producida por tus paneles solares (Wh, kWh o MWh); también sirven los que se reinician cada día. Si lo dejas vacío, se usa la irradiancia solar integrada de Open-Meteo. Cambiarlo borra el historial solar y los umbrales.",
+          "rain_sensor": "Un sensor con un total de lluvia creciente (mm, cm o in); también sirven los totales que se reinician cada día, pero no los sensores de intensidad. Si lo dejas vacío, se usan los datos meteorológicos de Open-Meteo para tu ubicación.",
           "default_switch": "Elige un interruptor si la zona predeterminada también debe regar, con sus propios ajustes, como cualquier zona. Déjalo vacío si solo aporta ajustes a otras zonas. Para varios interruptores, selecciona un grupo de interruptores.",
           "notify_targets": "Los errores aparecen siempre como notificación en Home Assistant. Los móviles que selecciones aquí también los reciben. Un móvil aparece en la lista cuando la aplicación de Home Assistant instalada en él tiene permiso para enviar notificaciones."
         }
       }
     },
     "error": {
-      "pv_sensor_required": "Selecciona el sensor de energía fotovoltaica.",
-      "rain_sensor_required": "Selecciona el sensor de lluvia.",
       "switch_in_use": "Una zona ya usa este interruptor.",
       "own_switch": "Elige el interruptor de tu equipo de riego, no un ajuste de Easy watering."
     },
@@ -61,7 +55,7 @@
       "step": {
         "user": {
           "title": "Añadir zona de riego",
-          "description": "Para regar una zona con varios interruptores, crea primero un grupo: Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Grupo > Grupo de interruptores. Deja desactivada la opción «Todas las entidades» y selecciona el grupo abajo. Un grupo no avisa si falla un solo interruptor. [Sobre los grupos]({group_url}).",
+          "description": "Para regar una zona con varios interruptores, crea primero un grupo: Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Grupo > Grupo de interruptores. Activa la opción «Todas las entidades» y selecciona el grupo abajo. Así el grupo solo cuenta como encendido mientras todos sus interruptores lo estén, y se detecta si uno solo se apaga o falla. [Sobre los grupos]({group_url}).",
           "data": {
             "name": "Nombre de la zona",
             "switch": "Interruptor de riego",
@@ -74,7 +68,7 @@
         },
         "reconfigure": {
           "title": "Cambiar zona",
-          "description": "Para regar una zona con varios interruptores, crea primero un grupo: Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Grupo > Grupo de interruptores. Deja desactivada la opción «Todas las entidades» y selecciona el grupo abajo. Un grupo no avisa si falla un solo interruptor. [Sobre los grupos]({group_url}).",
+          "description": "Para regar una zona con varios interruptores, crea primero un grupo: Ajustes > Dispositivos y servicios > Ayudantes > Crear ayudante > Grupo > Grupo de interruptores. Activa la opción «Todas las entidades» y selecciona el grupo abajo. Así el grupo solo cuenta como encendido mientras todos sus interruptores lo estén, y se detecta si uno solo se apaga o falla. [Sobre los grupos]({group_url}).",
           "data": {
             "name": "Nombre de la zona",
             "switch": "Interruptor de riego"
@@ -91,20 +85,6 @@
       },
       "abort": {
         "reconfigure_successful": "Zona guardada."
-      }
-    }
-  },
-  "selector": {
-    "solar_source": {
-      "options": {
-        "irradiance": "Irradiancia solar integrada (Open-Meteo)",
-        "pv": "Mis paneles solares (sensor de energía)"
-      }
-    },
-    "rain_source": {
-      "options": {
-        "open_meteo": "Datos meteorológicos de Open-Meteo",
-        "sensor": "Mi sensor de lluvia"
       }
     }
   },
@@ -226,6 +206,12 @@
       },
       "use_default": {
         "name": "Usar ajustes de {default_name}"
+      },
+      "keep_switches_on": {
+        "name": "Volver a encender interruptores"
+      },
+      "notify_switch_off": {
+        "name": "Avisar de apagados"
       }
     },
     "time": {

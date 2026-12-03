@@ -27,7 +27,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     async_add_entities(
-        [ShowExplanations(entry.runtime_data, None, "show_explanations")]
+        [
+            ShowExplanations(entry.runtime_data, None, "show_explanations"),
+            KeepSwitchesOn(entry.runtime_data, None, "keep_switches_on"),
+            NotifySwitchOff(entry.runtime_data, None, "notify_switch_off"),
+        ]
     )
     add_zone_entities(
         entry,
@@ -91,3 +95,35 @@ class ShowExplanations(IrrigationEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self.controller.set_show_explanations(False)
+
+
+class KeepSwitchesOn(IrrigationEntity, SwitchEntity):
+    """Turn an irrigation switch back on if something else turns it off."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    @property
+    def is_on(self) -> bool:
+        return self.controller.engine.keep_on
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self.controller.set_keep_on(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self.controller.set_keep_on(False)
+
+
+class NotifySwitchOff(IrrigationEntity, SwitchEntity):
+    """Send a notification when something else turns off a switch."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    @property
+    def is_on(self) -> bool:
+        return self.controller.engine.notify_switch_off
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self.controller.set_notify_switch_off(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self.controller.set_notify_switch_off(False)

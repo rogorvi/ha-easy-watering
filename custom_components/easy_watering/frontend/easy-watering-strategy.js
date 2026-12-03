@@ -207,6 +207,8 @@ const names = () => ({
   protect: t("row_protect_duration"),
   max_days: t("row_max_days"),
   run_alone: t("row_run_alone"),
+  keep_on: t("row_keep_switches_on"),
+  notify: t("row_notify_switch_off"),
 });
 
 const say = (key, values = {}) => t(key, { ...names(), ...values });
@@ -226,6 +228,8 @@ const useDefault = (name) => t("row_use_default", { name });
 const generalHelp = (name) =>
   paragraphs(
     say("help_general_pause"),
+    say("help_general_keep_on"),
+    say("help_general_notify"),
     say("help_general_default", { name, use: useDefault(name) }),
   );
 
@@ -433,6 +437,8 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
       heading(t("all_zones")),
       entities(undefined, [
         row(controller.global_pause_until, t("row_pause_all_until")),
+        row(controller.keep_switches_on, t("row_keep_switches_on")),
+        row(controller.notify_switch_off, t("row_notify_switch_off")),
         row(controller.show_explanations, t("show_explanations")),
       ]),
       buttonRow(2, [

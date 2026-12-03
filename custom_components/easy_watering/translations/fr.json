@@ -4,18 +4,16 @@
       "user": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Source des données solaires",
-          "pv_sensor": "Capteur d'énergie photovoltaïque",
-          "rain_source": "Source des données de pluie",
-          "rain_sensor": "Capteur de pluie",
+          "default_name": "Nom de la zone par défaut",
+          "pv_sensor": "Capteur d'énergie solaire (facultatif)",
+          "rain_sensor": "Capteur de pluie (facultatif)",
           "default_switch": "Interrupteur d'arrosage de la zone par défaut (facultatif)",
           "notify_targets": "Téléphones à prévenir (facultatif)"
         },
         "data_description": {
-          "solar_source": "Utilisée par les zones qui arrosent selon l'énergie solaire. La changer efface l'historique solaire et les seuils.",
-          "pv_sensor": "Uniquement pour les panneaux solaires : un capteur avec l'énergie totale produite (Wh, kWh ou MWh). Les capteurs remis à zéro chaque jour conviennent aussi.",
-          "rain_source": "Utilisée par les limites de pluie. Open-Meteo donne l'estimation d'un modèle météo pour l'emplacement de votre domicile.",
-          "rain_sensor": "Uniquement pour votre propre capteur de pluie : un capteur avec un cumul de pluie croissant (mm, cm ou in). Les cumuls remis à zéro chaque jour conviennent ; les capteurs d'intensité de pluie, non.",
+          "default_name": "La zone par défaut contient les réglages que les autres zones peuvent partager. Vous pouvez la renommer ici.",
+          "pv_sensor": "Un capteur donnant l'énergie totale produite par vos panneaux solaires (Wh, kWh ou MWh) ; ceux qui se remettent à zéro chaque jour conviennent aussi. Laissé vide, l'irradiance solaire intégrée d'Open-Meteo est utilisée. Le modifier efface l'historique solaire et les seuils.",
+          "rain_sensor": "Un capteur donnant un total de pluie croissant (mm, cm ou in) ; les totaux remis à zéro chaque jour conviennent aussi, pas les capteurs d'intensité. Laissé vide, les données météo d'Open-Meteo pour votre domicile sont utilisées.",
           "default_switch": "Choisissez un interrupteur si la zone par défaut doit aussi arroser, avec ses propres réglages, comme toute zone. Laissez vide si elle sert seulement à fournir des réglages aux autres zones. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs.",
           "notify_targets": "Les erreurs apparaissent toujours sous forme de notification dans Home Assistant. Les téléphones sélectionnés ici les reçoivent aussi. Un téléphone figure dans la liste lorsque l'application Home Assistant qui y est installée est autorisée à envoyer des notifications."
         }
@@ -23,26 +21,22 @@
       "reconfigure": {
         "title": "Easy watering",
         "data": {
-          "solar_source": "Source des données solaires",
-          "pv_sensor": "Capteur d'énergie photovoltaïque",
-          "rain_source": "Source des données de pluie",
-          "rain_sensor": "Capteur de pluie",
+          "default_name": "Nom de la zone par défaut",
+          "pv_sensor": "Capteur d'énergie solaire (facultatif)",
+          "rain_sensor": "Capteur de pluie (facultatif)",
           "default_switch": "Interrupteur d'arrosage de la zone par défaut (facultatif)",
           "notify_targets": "Téléphones à prévenir (facultatif)"
         },
         "data_description": {
-          "solar_source": "Utilisée par les zones qui arrosent selon l'énergie solaire. La changer efface l'historique solaire et les seuils.",
-          "pv_sensor": "Uniquement pour les panneaux solaires : un capteur avec l'énergie totale produite (Wh, kWh ou MWh). Les capteurs remis à zéro chaque jour conviennent aussi.",
-          "rain_source": "Utilisée par les limites de pluie. Open-Meteo donne l'estimation d'un modèle météo pour l'emplacement de votre domicile.",
-          "rain_sensor": "Uniquement pour votre propre capteur de pluie : un capteur avec un cumul de pluie croissant (mm, cm ou in). Les cumuls remis à zéro chaque jour conviennent ; les capteurs d'intensité de pluie, non.",
+          "default_name": "La zone par défaut contient les réglages que les autres zones peuvent partager. Vous pouvez la renommer ici.",
+          "pv_sensor": "Un capteur donnant l'énergie totale produite par vos panneaux solaires (Wh, kWh ou MWh) ; ceux qui se remettent à zéro chaque jour conviennent aussi. Laissé vide, l'irradiance solaire intégrée d'Open-Meteo est utilisée. Le modifier efface l'historique solaire et les seuils.",
+          "rain_sensor": "Un capteur donnant un total de pluie croissant (mm, cm ou in) ; les totaux remis à zéro chaque jour conviennent aussi, pas les capteurs d'intensité. Laissé vide, les données météo d'Open-Meteo pour votre domicile sont utilisées.",
           "default_switch": "Choisissez un interrupteur si la zone par défaut doit aussi arroser, avec ses propres réglages, comme toute zone. Laissez vide si elle sert seulement à fournir des réglages aux autres zones. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs.",
           "notify_targets": "Les erreurs apparaissent toujours sous forme de notification dans Home Assistant. Les téléphones sélectionnés ici les reçoivent aussi. Un téléphone figure dans la liste lorsque l'application Home Assistant qui y est installée est autorisée à envoyer des notifications."
         }
       }
     },
     "error": {
-      "pv_sensor_required": "Sélectionnez le capteur d'énergie photovoltaïque.",
-      "rain_sensor_required": "Sélectionnez le capteur de pluie.",
       "switch_in_use": "Une zone utilise déjà cet interrupteur.",
       "own_switch": "Choisissez l'interrupteur de votre matériel d'arrosage, pas un réglage d'Easy watering."
     },
@@ -61,7 +55,7 @@
       "step": {
         "user": {
           "title": "Ajouter une zone d'arrosage",
-          "description": "Pour arroser une zone avec plusieurs interrupteurs, créez d'abord un groupe : Paramètres > Appareils et services > Entrées > Créer une entrée > Groupe > Groupe d'interrupteurs. Laissez « Toutes les entités » désactivé, puis sélectionnez le groupe ci-dessous. Un groupe ne signale pas la panne d'un seul interrupteur. [À propos des groupes]({group_url}).",
+          "description": "Pour arroser une zone avec plusieurs interrupteurs, créez d'abord un groupe : Paramètres > Appareils et services > Entrées > Créer une entrée > Groupe > Groupe d'interrupteurs. Activez « Toutes les entités », puis sélectionnez le groupe ci-dessous. Le groupe n'est alors considéré comme allumé que si tous ses interrupteurs le sont, ce qui permet de détecter qu'un seul s'éteint ou tombe en panne. [À propos des groupes]({group_url}).",
           "data": {
             "name": "Nom de la zone",
             "switch": "Interrupteur d'arrosage",
@@ -74,7 +68,7 @@
         },
         "reconfigure": {
           "title": "Modifier la zone",
-          "description": "Pour arroser une zone avec plusieurs interrupteurs, créez d'abord un groupe : Paramètres > Appareils et services > Entrées > Créer une entrée > Groupe > Groupe d'interrupteurs. Laissez « Toutes les entités » désactivé, puis sélectionnez le groupe ci-dessous. Un groupe ne signale pas la panne d'un seul interrupteur. [À propos des groupes]({group_url}).",
+          "description": "Pour arroser une zone avec plusieurs interrupteurs, créez d'abord un groupe : Paramètres > Appareils et services > Entrées > Créer une entrée > Groupe > Groupe d'interrupteurs. Activez « Toutes les entités », puis sélectionnez le groupe ci-dessous. Le groupe n'est alors considéré comme allumé que si tous ses interrupteurs le sont, ce qui permet de détecter qu'un seul s'éteint ou tombe en panne. [À propos des groupes]({group_url}).",
           "data": {
             "name": "Nom de la zone",
             "switch": "Interrupteur d'arrosage"
@@ -91,20 +85,6 @@
       },
       "abort": {
         "reconfigure_successful": "Zone enregistrée."
-      }
-    }
-  },
-  "selector": {
-    "solar_source": {
-      "options": {
-        "irradiance": "Rayonnement solaire intégré (Open-Meteo)",
-        "pv": "Mes panneaux solaires (capteur d'énergie)"
-      }
-    },
-    "rain_source": {
-      "options": {
-        "open_meteo": "Données météo Open-Meteo",
-        "sensor": "Mon capteur de pluie"
       }
     }
   },
@@ -226,6 +206,12 @@
       },
       "use_default": {
         "name": "Utiliser les réglages de {default_name}"
+      },
+      "keep_switches_on": {
+        "name": "Rallumer les interrupteurs"
+      },
+      "notify_switch_off": {
+        "name": "Signaler les extinctions"
       }
     },
     "time": {
