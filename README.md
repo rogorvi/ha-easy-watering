@@ -37,17 +37,33 @@ water again, and whether the rain has done the job.
 
 ## Screenshots
 
-<p>
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" alt="01-Dashboard-overview.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/02-Dashboard-overview.png" alt="02-Dashboard-overview.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" alt="03-Dashboard-area_config.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" alt="04-Dashboard-area_config.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" alt="05-Dashboard-area_config.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" alt="09-Dashboard-solar_helper.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" alt="10-Dashboard-rain_helper.png" width="240">
-<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" alt="12-Integration-setup.png" width="240">
-</p>
+### Dashboard overview
 
+<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" width="300">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/02-Dashboard-overview.png" width="300">
+</div>
+
+### Area configuration
+
+<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" width="300">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" width="300">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" width="300">
+</div>
+
+### Solar and rain helpers
+
+<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" width="300">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" width="300">
+</div>
+
+### Integration setup
+
+<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
+  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" width="300">
+</div>
 
 ## Before you rely on it
 
