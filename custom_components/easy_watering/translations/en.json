@@ -107,7 +107,7 @@
         "name": "Status details"
       },
       "next_start": {
-        "name": "Next start"
+        "name": "Latest next start"
       },
       "planned_end": {
         "name": "Planned end"
@@ -121,11 +121,8 @@
       "last_delivered": {
         "name": "Last irrigation length"
       },
-      "solar_needed": {
-        "name": "Solar energy still needed"
-      },
-      "days_since": {
-        "name": "Days since irrigation"
+      "solar_since": {
+        "name": "Solar since last cycle"
       },
       "rain": {
         "name": "Rain since last cycle"
@@ -135,6 +132,9 @@
       },
       "rain_today": {
         "name": "Rain today"
+      },
+      "history": {
+        "name": "Last days"
       }
     },
     "number": {
@@ -186,6 +186,9 @@
           "days": "Every N days",
           "solar": "Solar energy"
         }
+      },
+      "reference": {
+        "name": "Take settings from"
       }
     },
     "switch": {
@@ -205,7 +208,7 @@
         "name": "Show dashboard explanations"
       },
       "use_default": {
-        "name": "Use {default_name} settings"
+        "name": "Use reference zone settings"
       },
       "keep_switches_on": {
         "name": "Turn switches back on"
@@ -251,6 +254,9 @@
     },
     "busy": {
       "message": "This zone is already irrigating or queued."
+    },
+    "reference_in_use": {
+      "message": "Other zones take their settings from this zone: {zones}. Change those first."
     }
   }
 }

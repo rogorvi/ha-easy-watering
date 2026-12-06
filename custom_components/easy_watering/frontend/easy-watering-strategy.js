@@ -15,6 +15,8 @@ const LANGUAGES = [
 // Returns the text for a key, with {placeholders} filled in. Set before the
 // dashboard is built.
 let t;
+// Language of the dashboard, for the names of the weekdays.
+let language = "en";
 
 const resolveLanguage = (language = "en") => {
   const wanted = language.toLowerCase();
@@ -65,6 +67,7 @@ function collect(hass) {
       name: device.name_by_user || device.name || t("zone"),
       // The irrigation switch itself, as chosen in the setup.
       switch: hass.states[ids.status]?.attributes.switch,
+      id: hass.states[ids.status]?.attributes.zone_id,
       ids,
     };
     // Only the default zone has settings but no "use default" option.
@@ -151,10 +154,69 @@ const buttonRow = (columns, cards) => {
     : null;
 };
 
-const markdown = (content) => ({ type: "markdown", content });
+const markdown = (content) => ({ type: "markdown", content, text_only: true });
+
+// What a day of the history can show: icon, colour, and the text key.
+const DAYS = {
+  error: ["mdi:alert-circle-outline", "#f44336"],
+  watered: ["mdi:water-pump", "#2196f3"],
+  manual: ["mdi:hand-water", "#2196f3"],
+  user_skip: ["mdi:skip-next-circle-outline", "#2196f3"],
+  rain: ["mdi:weather-pouring", "#2196f3"],
+  waiting_sun: ["mdi:sun-clock-outline", "#ffc107"],
+  waiting_days: ["mdi:calendar-clock", "#2196f3"],
+  paused: ["mdi:pause-circle-outline", "#9e9e9e"],
+  none: ["mdi:circle-small", "#9e9e9e"],
+};
+const TODAY_COLOR = "#9e9e9e";
+
+// Short names of the weekdays, Monday first.
+const weekdayNames = () => {
+  const format = new Intl.DateTimeFormat(language, { weekday: "short" });
+  return Array.from({ length: 7 }, (_, n) =>
+    format.format(new Date(2024, 0, 1 + n)).replace(/['"{}|]/g, ""),
+  );
+};
+
+// The last days of a zone as one row of icons. Today is grey: it may change.
+const lastDays = (ids) => {
+  if (!ids.history) return null;
+  const icons = Object.fromEntries(
+    Object.entries(DAYS).map(([code, [icon]]) => [code, icon]),
+  );
+  const colors = Object.fromEntries(
+    Object.entries(DAYS).map(([code, [, color]]) => [code, color]),
+  );
+  // <center> centres the table; it needs blank lines around it.
+  return markdown(`{% set days = state_attr('${ids.history}', 'days') or [] %}
+{% set names = ${JSON.stringify(weekdayNames())} %}
+{% set icons = ${JSON.stringify(icons)} %}
+{% set colors = ${JSON.stringify(colors)} %}
+<center>
+
+|{% for d in days %} {{ names[d.weekday] }} |{% endfor %}
+|{% for d in days %}:-:|{% endfor %}
+|{% for d in days %} <font color="{{ '${TODAY_COLOR}' if d.today else colors[d.code] }}"><ha-icon icon="{{ icons[d.code] }}"></ha-icon></font> |{% endfor %}
+
+</center>`);
+};
+
+// What the icons mean.
+const lastDaysHelp = () =>
+  markdown(
+    [
+      t("help_last_days"),
+      ...Object.entries(DAYS)
+        .filter(([code]) => code !== "none")
+        .map(
+          ([code, [icon, color]]) =>
+            `<font color="${color}"><ha-icon icon="${icon}"></ha-icon></font> ${t(`day_${code}`)}`,
+        ),
+    ].join("\n\n"),
+  );
 
 // A line without a card around it.
-const note = (content) => ({ ...markdown(content), text_only: true });
+const note = (content) => markdown(content);
 
 // Adds a condition to a card, keeping those it already has.
 const visibleIf = (card, condition) => ({
@@ -167,6 +229,12 @@ const explainer = (toggle) => (card) =>
   card && toggle
     ? visibleIf(card, { condition: "state", entity: toggle, state_not: "off" })
     : card;
+
+// The "Show explanations" switch, repeated on every page.
+let explainToggle;
+const toggleCard = () =>
+  explainToggle &&
+  entities(undefined, [row(explainToggle, t("show_explanations"))]);
 
 const statusText = (ids) =>
   ids.status_text && markdown(`{{ states('${ids.status_text}') }}`);
@@ -223,7 +291,39 @@ const buttonHelp = () =>
     say("help_buttons_pause_until"),
   );
 
-const useDefault = (name) => t("row_use_default", { name });
+const useDefault = () => t("row_use_default");
+
+// Jinja that lists the zones taking their settings from a reference: the
+// default zone (id "default") or another zone. Empty when there are none.
+const followersList = (zones, referenceId) => {
+  const clean = (name) => name.replace(/['"{}\\]/g, "");
+  const found = zones
+    .filter((zone) => zone.ids.use_default && zone.ids.reference)
+    .map(
+      (zone) =>
+        `{% if is_state('${zone.ids.use_default}', 'on') and state_attr('${zone.ids.reference}', 'reference_id') == '${referenceId}' %}{% set ns.names = ns.names + ['${clean(zone.name)}'] %}{% endif %}`,
+    )
+    .join("");
+  return `{% set ns = namespace(names=[]) %}${found}{% if ns.names %}${t("users")}\n{% for name in ns.names %}- {{ name }}\n{% endfor %}{% endif %}`;
+};
+
+// Jinja for a link to the reference zone this zone takes its settings from.
+const referenceLink = (zone, defaultName, zones, base) => {
+  const clean = (name) => name.replace(/['"{}\\\[\]]/g, "");
+  const choices = [
+    { id: "default", name: defaultName, url: `${base}/default` },
+    ...zones
+      .filter((other) => other.id && other.id !== zone.id)
+      .map((other) => ({ id: other.id, name: other.name, url: `${base}/${other.path}` })),
+  ];
+  const cases = choices
+    .map(
+      (c, n) =>
+        `{% ${n ? "elif" : "if"} r == '${c.id}' %}[${clean(c.name)}](${c.url})`,
+    )
+    .join("");
+  return `{% set r = state_attr('${zone.ids.reference}', 'reference_id') %}${cases}{% endif %}`;
+};
 
 const generalHelp = (name) =>
   paragraphs(
@@ -284,13 +384,8 @@ ${line("values_duration", i.adjust_duration)}
 {% endif %}`);
 };
 
-const offsetsHelp = (name) =>
-  markdown(
-    paragraphs(
-      say("help_offsets", { name }),
-      say("help_offsets_shown", { name }),
-    ),
-  );
+const offsetsHelp = () =>
+  markdown(paragraphs(say("help_offsets"), say("help_offsets_shown")));
 
 // A row that is hidden while its entity has no effect.
 const whenAvailable = (entity, name) =>
@@ -300,17 +395,17 @@ const whenAvailable = (entity, name) =>
     row: row(entity, name),
   };
 
-const offsetCards = (i, defaultName, visibility, help) =>
+const offsetCards = (i, visibility, help) =>
   i.adjust_duration
     ? [
-        entities(t("card_offsets", { name: defaultName }), [
+        entities(t("card_offsets"), [
           whenAvailable(i.adjust_start, t("row_adjust_start")),
           whenAvailable(i.adjust_duration, t("row_adjust_duration")),
           whenAvailable(i.adjust_rain_limit, t("row_adjust_rain")),
           whenAvailable(i.adjust_solar_threshold, t("row_adjust_solar")),
         ]),
         offsetValues(i),
-        help(offsetsHelp(defaultName)),
+        help(offsetsHelp()),
       ].map((card) => ({ ...card, visibility: [...visibility, ...(card.visibility || [])] }))
     : [];
 
@@ -353,6 +448,7 @@ function historyPages(hass, controller, base, help) {
         sections: [
           [
             heading(title),
+            toggleCard(),
             help(markdown(`${source} ${t("delay")}`)),
             // The credit stays when explanations are hidden.
             !data.source_entity && note(t("credit")),
@@ -365,7 +461,6 @@ function historyPages(hass, controller, base, help) {
           ],
           [
             chart(t("per_day"), "day", 30),
-            chart(t("per_hour"), "hour", 3),
             // The graph shown when opening the sensor itself.
             data.source_entity && {
               type: "history-graph",
@@ -441,10 +536,8 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
         row(controller.notify_switch_off, t("row_notify_switch_off")),
         row(controller.show_explanations, t("show_explanations")),
       ]),
-      buttonRow(2, [
-        link(defaultName, "mdi:content-copy", `${base}/default`),
-        link(t("button_setup"), "mdi:cog", SETUP_PATH),
-      ]),
+      markdown(t("go_to_setup", { url: SETUP_PATH })),
+      help(markdown(t("help_add_zone", { add: t("add_zone") }))),
       help(markdown(generalHelp(defaultName))),
     ].filter(Boolean),
   };
@@ -453,17 +546,8 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
     type: "grid",
     cards: [
       heading(zone.name, `${base}/${zone.path}`),
-      {
-        type: "tile",
-        entity: zone.ids.status,
-        name: zone.name,
-        tap_action: {
-          action: "navigate",
-          navigation_path: `${base}/${zone.path}`,
-        },
-        grid_options: { columns: 12 },
-      },
       statusText(zone.ids),
+      lastDays(zone.ids),
       buttons(zone.ids),
     ].filter(Boolean),
   }));
@@ -484,18 +568,12 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
 }
 
 function defaultView(ids, defaultZone, defaultName, zones, history, help) {
-  // Braces are removed so that a zone name cannot be read as a template.
-  const users = zones
-    .filter((zone) => zone.ids.use_default)
-    .map(
-      (zone) =>
-        `{% if is_state('${zone.ids.use_default}', 'on') %}\n- ${zone.name.replace(/[{}]/g, "")}\n{% endif %}`,
-    )
-    .join("");
+  const users = followersList(zones, "default");
   const intro = {
     type: "grid",
     cards: [
       heading(defaultName),
+      toggleCard(),
       help(
         markdown(
           [
@@ -509,7 +587,7 @@ function defaultView(ids, defaultZone, defaultName, zones, history, help) {
           ].join(" "),
         ),
       ),
-      markdown(`${t("users")}\n${users}`),
+      markdown(users),
     ],
   };
   return {
@@ -540,22 +618,23 @@ function statusCards(zone, help) {
       row(i.remaining, t("row_remaining")),
       row(i.last_irrigation, t("row_last_irrigation")),
       row(i.last_delivered, t("row_last_delivered")),
-      row(i.days_since, t("row_days_since")),
       row(i.rain, t("row_rain_since")),
       // Only has a value for zones that use solar energy.
-      i.solar_needed && {
+      i.solar_since && {
         type: "conditional",
-        conditions: [{ entity: i.solar_needed, state_not: "unknown" }],
-        row: row(i.solar_needed, t("row_solar_needed")),
+        conditions: [{ entity: i.solar_since, state_not: "unknown" }],
+        row: row(i.solar_since, t("row_solar_since")),
       },
     ]),
+    lastDays(i),
+    help(lastDaysHelp()),
     buttons(i),
     entities(undefined, [row(i.pause_until, t("row_pause_until"))]),
     help(markdown(buttonHelp())),
   ].filter(Boolean);
 }
 
-function zoneView(zone, defaultName, base, history, help) {
+function zoneView(zone, defaultName, base, history, help, allZones) {
   const i = zone.ids;
   const usesDefault = (state) =>
     i.use_default && [{ condition: "state", entity: i.use_default, state }];
@@ -564,18 +643,32 @@ function zoneView(zone, defaultName, base, history, help) {
     .join("\n\n");
   const source = [
     heading(t("heading_settings")),
-    entities(undefined, [row(i.use_default, useDefault(defaultName))]),
+    entities(undefined, [
+      row(i.use_default, useDefault()),
+      i.reference && {
+        type: "conditional",
+        conditions: [{ entity: i.reference, state_not: "unavailable" }],
+        row: row(i.reference, t("row_reference")),
+      },
+    ]),
     i.use_default &&
       help({
         ...markdown(
-          say("help_linked", { name: defaultName, url: `${base}/default` }),
+          say("help_linked", {
+            ref: referenceLink(zone, defaultName, allZones, base),
+          }),
         ),
         visibility: usesDefault("on"),
       }),
+    // A zone with its own settings can be the reference of others.
+    i.use_default && {
+      ...markdown(followersList(allZones.filter((z) => z !== zone), zone.id)),
+      visibility: usesDefault("off"),
+    },
     // With its own settings, these links sit next to the settings instead.
     i.use_default && links && { ...note(links), visibility: usesDefault("on") },
     ...(i.use_default
-      ? offsetCards(i, defaultName, usesDefault("on"), help)
+      ? offsetCards(i, usesDefault("on"), help)
       : []),
   ];
   return {
@@ -583,7 +676,7 @@ function zoneView(zone, defaultName, base, history, help) {
     path: zone.path,
     type: "sections",
     sections: [
-      ...[statusCards(zone, help), source].map((cards) => ({
+      ...[[toggleCard(), ...statusCards(zone, help)], source].map((cards) => ({
         type: "grid",
         cards: cards.filter(Boolean),
       })),
@@ -596,11 +689,13 @@ class EasyWateringDashboard extends HTMLElement {
   static noEditor = true;
 
   static async generate(config, hass) {
-    t = await loadTexts(hass.locale?.language || hass.language);
+    language = hass.locale?.language || hass.language || "en";
+    t = await loadTexts(language);
     const { controller, defaults, defaultZone, defaultName, zones } =
       collect(hass);
     // Navigation needs the address of the dashboard being shown.
     const base = `/${window.location.pathname.split("/")[1]}`;
+    explainToggle = controller.show_explanations;
     const help = explainer(controller.show_explanations);
     const history = historyPages(hass, controller, base, help);
     return {
@@ -608,7 +703,9 @@ class EasyWateringDashboard extends HTMLElement {
       views: [
         overview(controller, zones, defaultZone, defaultName, base, help),
         defaultView(defaults, defaultZone, defaultName, zones, history, help),
-        ...zones.map((zone) => zoneView(zone, defaultName, base, history, help)),
+        ...zones.map((zone) =>
+          zoneView(zone, defaultName, base, history, help, zones),
+        ),
         ...history.map((page) => page.view),
       ],
     };

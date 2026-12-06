@@ -164,6 +164,8 @@ class ZoneState:
     rain_skip_mm: float | None = None
     # ISO date -> what happened to that day's scheduled run
     handled: dict[str, str] = field(default_factory=dict)
+    # ISO date -> the strongest thing that happened that day (for the history)
+    day_log: dict[str, str] = field(default_factory=dict)
     run: Run | None = None
     command: Command | None = None
     error: str | None = None
@@ -177,8 +179,11 @@ class Zone:
     order: int
     settings: ZoneSettings  # the settings in effect
     state: ZoneState
-    use_default: bool = False
-    own: ZoneSettings | None = None  # kept while the default is in use
+    use_default: bool = False  # take the settings from a reference zone
+    # The zone whose settings it takes: None is the default zone. Only a zone
+    # with settings of its own can be a reference.
+    reference: str | None = None
+    own: ZoneSettings | None = None  # kept while another zone's settings are in use
     offsets: Offsets = field(default_factory=Offsets)
 
 

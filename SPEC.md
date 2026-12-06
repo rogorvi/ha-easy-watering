@@ -1,6 +1,6 @@
 # Easy watering: specification
 
-Version 1.1.0. Date: 2026-12-02. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
+Version 1.2.0. Date: 2026-12-03. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
 
 ## 1. Goal
 A simple, configurable, UI-only Home Assistant custom integration (HACS) that schedules plant irrigation per zone and drives the irrigation switches itself. It aims to simulate the decisions a person takes when watering plants.
@@ -80,16 +80,17 @@ Two run-alone zones, 30 min each, start 07:00, end-by 07:30, protect on: first 0
 - Pausing stops a running irrigation. If the pause ends in time, rule 5 applies to the remainder.
 
 ## 7a. Rain
-- A zone has one limit: the default zone's if it uses the default zone, otherwise only its own. 0 = off.
-- Rain is summed from the last counted irrigation, or the last rain skip, or zone creation.
-- When a scheduled run is due and the sum has reached the limit, it is skipped. The rain sum, the sunshine sum, "every N days" and "max days" then count from that skipped run.
-- Rain does not affect Run now, hand use, or the remainder of an interrupted run.
-- A rain skip does not use up Skip next.
-- Rain during a pause stays in the sum.
-- If the next run will be skipped, the status text says so, with amount and limit.
+- A zone has one limit: its reference zone's if it uses a reference, otherwise only its own. 0 = off.
+- Rain is summed from the start of the current cycle: the last counted irrigation, or the day after the last rain day, or zone creation.
+- As soon as the sum reaches the limit (no run in progress), today counts as the zone's last irrigation day: today's scheduled run, if not yet started, is skipped (status "skipped: rain"); "every N days" and "max days" count from today; the rain and sunshine sums restart at 00:00 of the next day (rain falling later today is not counted).
+- A run in progress is not stopped; the rain is looked at again when it ends. Rain does not affect Run now or hand use.
+- A rain day does not use up Skip next.
+- Rain during a pause counts the same way.
+- History: the day shows "rain limit reached".
 
-## 7b. Default zone
-- Changes apply at once to every zone that uses it.
+## 7b. Default zone and reference zones
+- A zone with "Use reference zone settings" on takes its settings from its reference zone: the default zone unless "Take settings from" names another. Only a zone with settings of its own (option off) can be a reference; a zone that others follow cannot turn the option on (error naming them). A removed or no longer valid reference falls back to the default zone.
+- Changes apply at once to every zone that follows the zone they were made on.
 - Turning the option on keeps the zone's own settings; turning it off restores them. A zone that never had its own keeps a copy of the current ones.
 - A new zone with the option off starts with a copy of the default zone.
 - With a switch, the default zone also irrigates like any zone, using the default settings, with its own status, buttons and pause. Its pause affects only itself.
@@ -120,17 +121,20 @@ Two run-alone zones, 30 min each, start 07:00, end-by 07:30, protect on: first 0
 ## 10. Outputs per zone
 - Status (fixed values, highest priority first): error, irrigating, paused, queued, scheduled, skipped, done, waiting.
 - Status text (under 255 characters): pause source, minutes left, start override, next start, finish time, solar energy still needed.
-- Sensors: next start, planned end, last irrigation end, last delivered minutes, solar energy remaining, days since irrigation.
+- Sensors: latest next start (the latest it can start: an earlier start is possible when solar energy reaches the threshold), planned end, time remaining, last irrigation end, last delivered minutes, solar since last cycle (solar mode only), rain since last cycle.
 - Buttons: run now, stop, skip next (pressing it again cancels it).
-- Sensor: rain since the last cycle.
 - Run now: ignores spacing and end-by, respects run alone, refused while paused.
 
 ## 11. Dashboard
-Custom dashboard strategy shipped with the integration, built-in cards only: overview page plus one page per zone, default zone page, regenerated when zones change. Irrelevant inputs are hidden (and shown as unavailable on the device pages). Short explanations follow the chosen options. Each zone page (and the default zone page, if it has a switch) shows the irrigation switch state under the switch name; the overview does not. Links to the integration setup page. Labels such as "Use {name} settings" use the default zone name.
-- Text links next to the solar threshold and the rain limit open history pages: per day (30 days) and per hour (3 days) of the data in use, whatever its source. Stored as Home Assistant external statistics (needs the recorder). With an own sensor the page also has a history graph of that sensor for the last 30 days.
-- A zone's three buttons share one row; the links to the default zone and the setup share another.
-- "Show explanations" on the overview hides every explanation text. Statuses, values, history links and the Open-Meteo credit stay.
+Custom dashboard strategy shipped with the integration, built-in cards only: overview page plus one page per zone, default zone page, regenerated when zones change. Irrelevant inputs are hidden (and shown as unavailable on the device pages). Short explanations follow the chosen options. Each zone page (and the default zone page, if it has a switch) shows the irrigation switch state under the switch name; the overview does not. The overview has a text link "Go to integration setup" (no buttons to the setup or to the default zone page; that page is a tab). The option row is labelled "Use reference zone settings", followed by "Take settings from". A zone page lists the zones that follow it.
+- Text links next to the solar threshold and the rain limit open history pages: per day (30 days) of the data in use, whatever its source. Stored as Home Assistant external statistics (needs the recorder). With an own sensor the page also has a history graph of that sensor for the last 30 days.
+- A zone's three buttons share one row.
+- "Show explanations" is on the overview and at the top of every other page; it hides every explanation text. Statuses, values, history links and the Open-Meteo credit stay.
 - A zone using offsets lists the resulting values. Start is a clock time (today's, for sun-based modes), noting when end-by moves or skips it.
+- "Last days" (7 days): per zone, a centred markdown table (weekday names above, one mdi icon per day, in the zone's page and its overview section). Source: hidden sensor `history` with attribute `days` (date, weekday, code, today). The engine keeps `day_log` (date -> code, 10 days, saved). The strongest code of a day wins: error > watered > manual > user_skip > rain > waiting_sun > waiting_days > paused; no code shows a small dot. Watered = scheduled run with water delivered; manual = run now or switch turned on by hand. Waiting and paused days are logged from the day's eligibility, which is decided at 00:00. Today is always grey. History begins at the update.
+- Adding a zone: no button; a help text on the overview points to the setup link (a dashboard cannot start the add-zone dialog).
+- Every card that only shows text is a markdown card with `text_only: true` (no card background).
+- Overview section per zone: heading (opens the zone page), status text, last days, buttons.
 - Integration icon: watering can. Entity default icon for status: mdi:watering-can.
 
 ## 12. Languages

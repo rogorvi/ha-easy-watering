@@ -107,7 +107,7 @@
         "name": "Detalles del estado"
       },
       "next_start": {
-        "name": "Próximo inicio"
+        "name": "Inicio como muy tarde"
       },
       "planned_end": {
         "name": "Fin previsto"
@@ -121,11 +121,8 @@
       "last_delivered": {
         "name": "Duración del último riego"
       },
-      "solar_needed": {
-        "name": "Energía solar que falta"
-      },
-      "days_since": {
-        "name": "Días desde el último riego"
+      "solar_since": {
+        "name": "Solar desde el último ciclo"
       },
       "rain": {
         "name": "Lluvia desde el último ciclo"
@@ -135,6 +132,9 @@
       },
       "rain_today": {
         "name": "Lluvia de hoy"
+      },
+      "history": {
+        "name": "Últimos días"
       }
     },
     "number": {
@@ -186,6 +186,9 @@
           "days": "Cada N días",
           "solar": "Energía solar"
         }
+      },
+      "reference": {
+        "name": "Tomar ajustes de"
       }
     },
     "switch": {
@@ -205,7 +208,7 @@
         "name": "Mostrar explicaciones en el panel"
       },
       "use_default": {
-        "name": "Usar ajustes de {default_name}"
+        "name": "Usar ajustes de la zona de referencia"
       },
       "keep_switches_on": {
         "name": "Volver a encender interruptores"
@@ -251,6 +254,9 @@
     },
     "busy": {
       "message": "Esta zona ya está regando o en cola."
+    },
+    "reference_in_use": {
+      "message": "Otras zonas toman sus ajustes de esta zona: {zones}. Cámbialas primero."
     }
   }
 }

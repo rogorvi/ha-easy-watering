@@ -107,7 +107,7 @@
         "name": "Détails de l'état"
       },
       "next_start": {
-        "name": "Prochain début"
+        "name": "Début au plus tard"
       },
       "planned_end": {
         "name": "Fin prévue"
@@ -121,11 +121,8 @@
       "last_delivered": {
         "name": "Durée du dernier arrosage"
       },
-      "solar_needed": {
-        "name": "Énergie solaire encore nécessaire"
-      },
-      "days_since": {
-        "name": "Jours depuis l'arrosage"
+      "solar_since": {
+        "name": "Solaire depuis le dernier cycle"
       },
       "rain": {
         "name": "Pluie depuis le dernier cycle"
@@ -135,6 +132,9 @@
       },
       "rain_today": {
         "name": "Pluie du jour"
+      },
+      "history": {
+        "name": "Derniers jours"
       }
     },
     "number": {
@@ -186,6 +186,9 @@
           "days": "Tous les N jours",
           "solar": "Énergie solaire"
         }
+      },
+      "reference": {
+        "name": "Reprendre les réglages de"
       }
     },
     "switch": {
@@ -205,7 +208,7 @@
         "name": "Afficher les explications du tableau de bord"
       },
       "use_default": {
-        "name": "Utiliser les réglages de {default_name}"
+        "name": "Utiliser les réglages de la zone de référence"
       },
       "keep_switches_on": {
         "name": "Rallumer les interrupteurs"
@@ -251,6 +254,9 @@
     },
     "busy": {
       "message": "Cette zone arrose déjà ou est en file d'attente."
+    },
+    "reference_in_use": {
+      "message": "D'autres zones reprennent leurs réglages de cette zone : {zones}. Modifiez-les d'abord."
     }
   }
 }

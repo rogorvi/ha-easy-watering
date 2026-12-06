@@ -22,11 +22,8 @@
       "last_delivered": {
         "default": "mdi:water-check"
       },
-      "solar_needed": {
+      "solar_since": {
         "default": "mdi:solar-power"
-      },
-      "days_since": {
-        "default": "mdi:calendar-range"
       },
       "rain": {
         "default": "mdi:weather-rainy"
@@ -36,6 +33,9 @@
       },
       "rain_today": {
         "default": "mdi:weather-rainy"
+      },
+      "history": {
+        "default": "mdi:calendar-week"
       }
     },
     "button": {

@@ -104,7 +104,7 @@ class ZoneNumber(SettingEntity, NumberEntity):
 
 
 class ZoneOffset(IrrigationEntity, NumberEntity):
-    """Added to a value of the default zone, for a zone that uses it."""
+    """Added to a value of the reference zone, for a zone that uses it."""
 
     _attr_entity_category = EntityCategory.CONFIG
     _attr_mode = NumberMode.BOX
@@ -126,12 +126,13 @@ class ZoneOffset(IrrigationEntity, NumberEntity):
         engine = self.controller.engine
         if not self.zone.use_default:
             return False
+        source = engine.reference_settings(self.zone)
         if self.setting == "rain_limit":
-            return engine.default.rain_limit > 0
+            return source.rain_limit > 0
         if self.setting == "solar_threshold":
             return (
-                engine.default.spacing_mode == SpacingMode.SOLAR
-                and engine.threshold_of(engine.default) is not None
+                source.spacing_mode == SpacingMode.SOLAR
+                and engine.threshold_of(source) is not None
             )
         return True
 

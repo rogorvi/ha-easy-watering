@@ -107,7 +107,7 @@
         "name": "状态详情"
       },
       "next_start": {
-        "name": "下次开始"
+        "name": "最晚下次开始"
       },
       "planned_end": {
         "name": "预计结束"
@@ -121,11 +121,8 @@
       "last_delivered": {
         "name": "上次浇水时长"
       },
-      "solar_needed": {
-        "name": "尚需太阳能量"
-      },
-      "days_since": {
-        "name": "距上次浇水天数"
+      "solar_since": {
+        "name": "上个周期以来的太阳能"
       },
       "rain": {
         "name": "本周期降雨量"
@@ -135,6 +132,9 @@
       },
       "rain_today": {
         "name": "今日降雨量"
+      },
+      "history": {
+        "name": "最近几天"
       }
     },
     "number": {
@@ -186,6 +186,9 @@
           "days": "每 N 天",
           "solar": "太阳能量"
         }
+      },
+      "reference": {
+        "name": "设置取自"
       }
     },
     "switch": {
@@ -205,7 +208,7 @@
         "name": "在仪表盘上显示说明"
       },
       "use_default": {
-        "name": "使用{default_name}的设置"
+        "name": "使用参考区域的设置"
       },
       "keep_switches_on": {
         "name": "自动重新打开开关"
@@ -251,6 +254,9 @@
     },
     "busy": {
       "message": "此区域正在浇水或已在排队。"
+    },
+    "reference_in_use": {
+      "message": "其他区域的设置取自此区域：{zones}。请先修改这些区域。"
     }
   }
 }

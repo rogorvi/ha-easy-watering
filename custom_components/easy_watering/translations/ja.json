@@ -107,7 +107,7 @@
         "name": "状態の詳細"
       },
       "next_start": {
-        "name": "次回の開始"
+        "name": "最も遅い次回開始"
       },
       "planned_end": {
         "name": "終了予定"
@@ -121,11 +121,8 @@
       "last_delivered": {
         "name": "前回の水やり時間"
       },
-      "solar_needed": {
-        "name": "不足している日射エネルギー"
-      },
-      "days_since": {
-        "name": "前回の水やりからの日数"
+      "solar_since": {
+        "name": "前回サイクル以降の日射"
       },
       "rain": {
         "name": "前回サイクル以降の雨量"
@@ -135,6 +132,9 @@
       },
       "rain_today": {
         "name": "今日の雨量"
+      },
+      "history": {
+        "name": "最近の日々"
       }
     },
     "number": {
@@ -186,6 +186,9 @@
           "days": "N日ごと",
           "solar": "日射エネルギー"
         }
+      },
+      "reference": {
+        "name": "設定の取得元"
       }
     },
     "switch": {
@@ -205,7 +208,7 @@
         "name": "ダッシュボードに説明を表示"
       },
       "use_default": {
-        "name": "{default_name}の設定を使う"
+        "name": "参照ゾーンの設定を使う"
       },
       "keep_switches_on": {
         "name": "スイッチを自動で再びオン"
@@ -251,6 +254,9 @@
     },
     "busy": {
       "message": "このゾーンはすでに水やり中か順番待ちです。"
+    },
+    "reference_in_use": {
+      "message": "他のゾーンがこのゾーンの設定を使っています：{zones}。先にそちらを変更してください。"
     }
   }
 }

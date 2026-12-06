@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import timedelta
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,6 +16,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfPrecipitationDepth, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .controller import Controller
 from .entity import IrrigationEntity, add_zone_entities
@@ -63,17 +65,12 @@ SENSORS = (
         native_unit_of_measurement=UnitOfTime.MINUTES,
         value=lambda v: v.last_delivered_min,
     ),
-    ZoneSensorDescription(key="solar_needed", value=lambda v: v.solar_needed),
+    ZoneSensorDescription(key="solar_since", value=lambda v: v.solar_since),
     ZoneSensorDescription(
         key="rain",
         device_class=SensorDeviceClass.PRECIPITATION,
         native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
         value=lambda v: v.rain_mm,
-    ),
-    ZoneSensorDescription(
-        key="days_since",
-        native_unit_of_measurement=UnitOfTime.DAYS,
-        value=lambda v: v.days_since,
     ),
 )
 
@@ -90,7 +87,8 @@ async def async_setup_entry(
         entry,
         async_add_entities,
         lambda controller, zone_id: (
-            ZoneSensor(controller, zone_id, description) for description in SENSORS
+            [ZoneSensor(controller, zone_id, description) for description in SENSORS]
+            + [HistorySensor(controller, zone_id)]
         ),
     )
 
@@ -103,7 +101,7 @@ class ZoneSensor(IrrigationEntity, SensorEntity):
     ) -> None:
         super().__init__(controller, zone_id, description.key)
         self.entity_description = description
-        if description.key == "solar_needed":
+        if description.key == "solar_since":
             irradiance = controller.solar_source == SolarSource.IRRADIANCE
             self._attr_native_unit_of_measurement = "kWh/m²" if irradiance else "kWh"
             if irradiance:
@@ -119,7 +117,49 @@ class ZoneSensor(IrrigationEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if self.key != "status":
             return None
-        return {"skip_next": self.view.skip_next, "switch": self.zone.switch}
+        return {
+            "skip_next": self.view.skip_next,
+            "switch": self.zone.switch,
+            "zone_id": self.zone_id,
+        }
+
+
+HISTORY_DAYS = 7
+
+
+class HistorySensor(IrrigationEntity, SensorEntity):
+    """The last days of a zone, for the dashboard. Hidden in the entity lists."""
+
+    _attr_entity_registry_visible_default = False
+    _attr_native_unit_of_measurement = UnitOfTime.DAYS
+
+    def __init__(self, controller: Controller, zone_id: str) -> None:
+        super().__init__(controller, zone_id, "history")
+
+    @property
+    def _days(self) -> list[dict[str, Any]]:
+        engine = self.controller.engine
+        today = engine.local_day(dt_util.utcnow())
+        log = self.zone.state.day_log
+        days = [today - timedelta(days=n) for n in range(HISTORY_DAYS - 1, -1, -1)]
+        return [
+            {
+                "date": day.isoformat(),
+                "weekday": day.weekday(),
+                "code": log.get(day.isoformat(), "none"),
+                "today": day == today,
+            }
+            for day in days
+        ]
+
+    @property
+    def native_value(self) -> int:
+        """Days with irrigation, by the schedule or by hand."""
+        return sum(d["code"] in ("watered", "manual") for d in self._days)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"days": self._days}
 
 
 class DataSensor(IrrigationEntity, SensorEntity):

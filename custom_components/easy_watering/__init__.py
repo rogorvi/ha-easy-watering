@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
@@ -30,7 +31,14 @@ from .logic.texts import TEXTS_DIR
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+# Sensors of earlier versions: days since irrigation, solar energy still needed.
+OBSOLETE_SENSORS = ("_days_since", "_solar_needed")
+
 type EasyWateringEntry = ConfigEntry[Controller]
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:10]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -42,7 +50,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             StaticPathConfig(TEXTS_URL, str(TEXTS_DIR), False),
         ]
     )
-    add_extra_js_url(hass, f"{FRONTEND_URL}?v={VERSION}")
+    # The address changes whenever the script changes, so that browsers and the
+    # phone app never keep an old copy (the version alone is not enough while a
+    # version is being developed).
+    digest = await hass.async_add_executor_job(_digest, script)
+    add_extra_js_url(hass, f"{FRONTEND_URL}?v={VERSION}-{digest}")
     return True
 
 
@@ -64,10 +76,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: EasyWateringEntry) -> bo
 def _async_remove_unused_entities(
     hass: HomeAssistant, entry: EasyWateringEntry
 ) -> None:
-    """Remove the default zone's status and buttons if it has no switch."""
+    """Remove entities that no longer exist, and the default zone's status and
+    buttons if it has no switch."""
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.domain == "sensor" and entity.unique_id.endswith(
+            OBSOLETE_SENSORS
+        ):
+            registry.async_remove(entity.entity_id)
     if entry.data.get(CONF_DEFAULT_SWITCH):
         return
-    registry = er.async_get(hass)
     prefix = f"{entry.entry_id}_{DEFAULT_ZONE}_"
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         # Its settings are numbers, selects, switches and times: those stay.

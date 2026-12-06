@@ -47,6 +47,11 @@ MAX_QUICK_OFFS = 5
 ALMOST_DONE_S = 60.0
 DEFAULT_IRRADIANCE_THRESHOLD = 12.0
 HANDLED_KEEP_DAYS = 10
+# What a day in the history can show, strongest first.
+DAY_CODES = (
+    "error", "watered", "manual", "user_skip", "rain",
+    "waiting_sun", "waiting_days", "paused",
+)
 TOLERANCE_S = 1.0
 
 SunProvider = Callable[[str, date], "datetime | None"]
@@ -76,6 +81,14 @@ class Schedule:
     deadline: datetime | None
     duration: timedelta
     protect: bool
+
+
+class ReferenceInUse(ValueError):
+    """A zone that other zones take their settings from cannot take another's."""
+
+    def __init__(self, names: list[str]) -> None:
+        super().__init__(", ".join(names))
+        self.names = names
 
 
 class Engine:
@@ -200,6 +213,33 @@ class Engine:
         anchor = self.cycle_start(zone)
         midnight = self.midnight(day)
         return anchor < midnight and self.solar.total(anchor, midnight) >= threshold
+
+    def _log(self, zone: Zone, day: date, code: str) -> None:
+        """Remember what happened on a day; a stronger event replaces a weaker."""
+        log = zone.state.day_log
+        old = log.get(day.isoformat())
+        if old in DAY_CODES and DAY_CODES.index(old) <= DAY_CODES.index(code):
+            return
+        log[day.isoformat()] = code
+
+    def _log_days(self, zone: Zone, now: datetime) -> None:
+        """Waiting, paused and error days, which no single event marks."""
+        state = zone.state
+        today = self.local_day(now)
+        created = self.local_day(state.created_at)
+        for day in (today - timedelta(days=1), today):
+            if day < created:
+                continue
+            if day == today and state.error:
+                self._log(zone, day, "error")
+            if not self.eligible(zone, day):
+                solar = zone.settings.spacing_mode == SpacingMode.SOLAR
+                self._log(zone, day, "waiting_sun" if solar else "waiting_days")
+            elif self.pause_end(zone, self.midnight(day) if day != today else now):
+                self._log(zone, day, "paused")
+        oldest = (today - timedelta(days=HANDLED_KEEP_DAYS)).isoformat()
+        for key in [k for k in state.day_log if k < oldest]:
+            del state.day_log[key]
 
     def _valid(self, schedule: Schedule, now: datetime) -> bool:
         """May this scheduled run still start (now or later)?"""
@@ -363,6 +403,10 @@ class Engine:
                 state.last_finished_at = ended
                 state.cycle_start = max(ended, state.cycle_start or ended)
                 state.last_irrigated_day = max(run.day, state.last_irrigated_day or run.day)
+        if run.delivered_s > 0:
+            day = self.local_day(run.last_water_at or now)
+            scheduled = run.kind == RunKind.SCHEDULED
+            self._log(zone, day, "watered" if scheduled else "manual")
         if run.kind == RunKind.SCHEDULED:
             state.handled[run.day.isoformat()] = reason
 
@@ -545,18 +589,22 @@ class Engine:
             del state.handled[key]
 
     def _apply_rain(self, now: datetime) -> None:
-        """Skip a due run if it has rained enough, and start counting afresh."""
+        """Enough rain makes today count as an irrigation day, at once.
+
+        Spacing counts from today, and the rain and sunshine sums start again
+        at midnight, so tomorrow's sums begin at zero. A run in progress is
+        left alone; the rain is looked at again when it ends.
+        """
         for zone in self.zones.values():
-            if zone.state.run or self.pause_end(zone, now) or not self.rain_blocks(zone, now):
-                continue
-            due = next((s for s in self.pending(zone, now) if s.desired <= now), None)
-            if due is None:
+            if zone.state.run or not self.rain_blocks(zone, now):
                 continue
             state = zone.state
+            today = self.local_day(now)
             state.rain_skip_mm = round(self.rain_since(zone, now), 1)
-            state.handled[due.day.isoformat()] = "rain"
-            state.last_counted_day = max(due.day, state.last_counted_day or due.day)
-            state.cycle_start = now
+            state.handled.setdefault(today.isoformat(), "rain")
+            self._log(zone, today, "rain")
+            state.last_counted_day = max(today, state.last_counted_day or today)
+            state.cycle_start = self.midnight(today + timedelta(days=1))
 
     def _start_due(self, now: datetime, actions: list[Action]) -> None:
         while True:
@@ -572,6 +620,7 @@ class Engine:
                     if zone.state.skip_next:
                         zone.state.skip_next = False
                         zone.state.handled[schedule.day.isoformat()] = "user_skip"
+                        self._log(zone, schedule.day, "user_skip")
                         break  # plan again without it
                     zone.state.handled[schedule.day.isoformat()] = "started"
                     zone.state.run = Run(
@@ -613,6 +662,7 @@ class Engine:
             self._supervise(zone, now, actions)
             self._check_command(zone, now, actions)
             self._expire(zone, now)
+            self._log_days(zone, now)
         self._apply_rain(now)
         self._start_due(now, actions)
         self._watch_unavailable(now, actions)
@@ -693,10 +743,37 @@ class Engine:
             if zone.state.handled.get(today) in ("already_passed", "start_after_end"):
                 del zone.state.handled[today]
             self._suppress_passed(zone, now, already_due)
+        moved = [key for key in changes if key in INHERITED]
+        if moved and not zone.use_default:  # zones that follow this one
+            for follower in self.dependents(zone_id):
+                self.update_settings(
+                    follower.zone_id, now,
+                    **{key: self.from_default(follower, key) for key in moved},
+                )
+
+    def reference_settings(self, zone: Zone) -> ZoneSettings:
+        """The settings a zone takes: its reference zone's, or the default zone's."""
+        ref = self.zones.get(zone.reference) if zone.reference else None
+        if ref is not None and ref is not zone and not ref.use_default:
+            return ref.settings
+        return self.default
+
+    def dependents(self, zone_id: str) -> list[Zone]:
+        """Zones that take their settings from this zone."""
+        return [
+            z for z in self.zones.values() if z.use_default and z.reference == zone_id
+        ]
+
+    def possible_references(self, zone_id: str) -> list[Zone]:
+        """Zones that can be the reference of a zone: those with their own settings."""
+        return [
+            z for z in self.zones.values() if z.zone_id != zone_id and not z.use_default
+        ]
 
     def from_default(self, zone: Zone, key: str):
-        """The value of a setting for a zone that uses the default zone."""
-        value = getattr(self.default, key)
+        """The value of a setting for a zone that uses a reference zone."""
+        source = self.reference_settings(zone)
+        value = getattr(source, key)
         extra = getattr(zone.offsets, key, 0)
         if not extra:
             return value
@@ -707,7 +784,7 @@ class Engine:
         if key == "rain_limit":
             # No limit in the default zone: nothing to add to.
             return max(round(value + extra, 2), MIN_RAIN_LIMIT) if value > 0 else 0.0
-        base = self.threshold_of(self.default)  # the solar threshold
+        base = self.threshold_of(source)  # the solar threshold
         if base is None:
             return None
         return max(round(base + extra, 3), MIN_SOLAR_THRESHOLD)
@@ -723,7 +800,7 @@ class Engine:
         for key, value in changes.items():
             setattr(self.default, key, value)
         for zone in self.zones.values():
-            if zone.use_default:
+            if zone.use_default and self.reference_settings(zone) is self.default:
                 effective = {key: self.from_default(zone, key) for key in changes}
                 self.update_settings(zone.zone_id, now, **effective)
 
@@ -731,6 +808,10 @@ class Engine:
         zone = self.zones[zone_id]
         if on == zone.use_default:
             return
+        if on and (followers := self.dependents(zone_id)):
+            raise ReferenceInUse([z.name for z in followers])
+        if on:
+            self.repair_references(now)
         zone.use_default = on
         if on:
             zone.own = replace(zone.settings)
@@ -741,6 +822,33 @@ class Engine:
         else:
             return  # without earlier settings of its own, it keeps the current ones
         self.update_settings(zone_id, now, **values)
+
+    def set_reference(self, zone_id: str, reference: str | None, now: datetime) -> None:
+        """Choose the zone whose settings a zone takes. None is the default zone."""
+        zone = self.zones[zone_id]
+        if reference is not None and reference not in {
+            z.zone_id for z in self.possible_references(zone_id)
+        }:
+            raise ValueError(f"{reference} cannot be a reference")
+        zone.reference = reference
+        if zone.use_default:
+            self.update_settings(
+                zone_id, now, **{k: self.from_default(zone, k) for k in INHERITED}
+            )
+
+    def remove_zone(self, zone_id: str, now: datetime) -> Zone:
+        """Remove a zone; zones that followed it go back to the default zone."""
+        zone = self.zones.pop(zone_id)
+        self.repair_references(now)
+        return zone
+
+    def repair_references(self, now: datetime) -> None:
+        """A zone whose reference is gone or no longer valid follows the default zone."""
+        for zone in self.zones.values():
+            if zone.reference is not None and zone.reference not in {
+                z.zone_id for z in self.possible_references(zone.zone_id)
+            }:
+                self.set_reference(zone.zone_id, None, now)
 
     def set_zone_pause(self, zone_id: str, until: datetime | None, now: datetime) -> list[Action]:
         zone = self.zones[zone_id]

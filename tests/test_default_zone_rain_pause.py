@@ -22,23 +22,42 @@ def completed(world, zone_id):
 # ------------------------------------------------------------------------ rain
 
 
-def test_rain_skips_one_run_then_counting_restarts():
+def test_rain_limit_counts_the_day_as_irrigated_at_once():
     world = World()
     zone = world.add("lawn", rain_limit=5.0)
     rain(world, "05:00", 3.0)
     rain(world, "06:00", 3.0)
+    world.run_to("05:00")
+    assert zone.state.last_counted_day is None  # 3 mm: not yet
     world.run_to("06:30")
     view = world.view("lawn")
     assert view.status == Status.SKIPPED
-    assert "6 mm of rain" in view.text and "limit 5 mm" in view.text
+    assert "mm of rain" in view.text
+    assert zone.state.last_counted_day == DAY
+    assert zone.state.cycle_start == at("00:00", TOMORROW)
+    assert view.rain_mm == 0
     assert view.next_start == at("07:00", TOMORROW)
     world.run_to("08:00")
     assert world.times("lawn") == []
     assert zone.state.handled[DAY.isoformat()] == "rain"
-    assert world.view("lawn").rain_mm == 0
-    assert "Skipped today: 6 mm of rain" in world.view("lawn").text
+    assert zone.state.day_log[DAY.isoformat()] == "rain"
     world.run_to("09:00", TOMORROW, step=300)
     assert completed(world, "lawn") == [TOMORROW.isoformat()]
+
+
+def test_rain_after_the_run_also_counts_the_day():
+    world = World()
+    zone = world.add("lawn", rain_limit=5.0, every_n_days=2)
+    world.run_to("09:00")
+    rain(world, "12:00", 3.0)
+    rain(world, "13:00", 2.0, TOMORROW)
+    world.run_to("20:00", TOMORROW, step=600)
+    # 5 mm since the irrigation, reached tomorrow: tomorrow counts as irrigated
+    assert zone.state.handled[TOMORROW.isoformat()] == "rain"
+    assert world.view("lawn").rain_mm == 0
+    world.run_to("09:00", DAY + timedelta(days=3), step=600)
+    # every 2 days, counted from the rainy day
+    assert completed(world, "lawn") == [DAY.isoformat(), (DAY + timedelta(days=3)).isoformat()]
 
 
 def test_rain_below_limit_does_nothing():
@@ -50,21 +69,13 @@ def test_rain_below_limit_does_nothing():
     assert "rain" not in world.view("lawn").text
 
 
-def test_rain_is_summed_since_the_last_irrigation():
+def test_rain_before_an_irrigation_is_forgotten():
     world = World()
     world.add("lawn", rain_limit=5.0, every_n_days=2)
-    rain(world, "06:00", 4.0)  # before today's irrigation: forgotten afterwards
+    rain(world, "04:00", 4.0)
     world.run_to("09:00")
-    rain(world, "12:00", 3.0)
-    rain(world, "13:00", 2.0, TOMORROW)
-    world.run_to("20:00", TOMORROW, step=600)
-    assert world.view("lawn").rain_mm == 5.0
-    assert "will be skipped" in world.view("lawn").text
-    world.run_to("09:00", DAY + timedelta(days=2), step=600)
     assert completed(world, "lawn") == [DAY.isoformat()]
-    # every 2 days, counted from the skipped run
-    assert world.view("lawn").next_start == at("07:00", DAY + timedelta(days=4))
-    assert world.view("lawn").days_since == 2
+    assert world.view("lawn").rain_mm == 0
 
 
 def test_zone_with_own_settings_ignores_default_rain_limit():
@@ -247,3 +258,14 @@ def test_which_settings_apply():
     s = world.add("lawn", start_mode=StartMode.SOLAR_NOON).settings
     assert not applies(s, "start_time") and not applies(s, "end_by")
     assert applies(s, "every_n_days") and not applies(s, "max_days")
+
+
+def test_rain_during_a_run_does_not_stop_it():
+    world = World()
+    zone = world.add("lawn", rain_limit=1.0)
+    world.run_to("07:10")
+    rain(world, "07:20", 5.0)
+    world.run_to("07:25")
+    assert zone.state.run is not None  # still watering
+    world.run_to("09:00")
+    assert world.times("lawn") == [("07:00", "on"), ("07:30", "off")]

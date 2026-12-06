@@ -30,7 +30,8 @@ water again, and whether the rain has done the job.
 - Pause one zone or all of them until a date and time.
 - Turn a switch back on if something else turns it off while it should be
   watering.
-- A status in plain words for every zone, and a dashboard that builds itself.
+- A status in plain words for every zone, a row of icons showing the last
+  days, and a dashboard that builds itself.
 - Notifications in Home Assistant and, optionally, on your phone.
 - Sunshine and rain from [Open-Meteo](https://open-meteo.com/), or from your own
   sensors.
@@ -41,7 +42,6 @@ water again, and whether the rain has done the job.
 
 <div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
   <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/02-Dashboard-overview.png" width="300">
 </div>
 
 ### Area configuration
@@ -174,7 +174,7 @@ single member that turns off or fails goes unnoticed.
 | Irrigate every | 1 day | 1 is daily, 2 every other day |
 | Solar energy threshold | 12 kWh/m² | Sunshine needed since the last irrigation. No default with a PV sensor; tune it |
 | Maximum days without irrigation | 7 | Solar mode: water after this many days even if the threshold is not reached |
-| Rain limit | 0 (off) | Rain, in mm, that skips the next scheduled irrigation |
+| Rain limit | 0 (off) | Rain, in mm, after which the day counts as irrigated (below) |
 | Run alone | off | No other zone waters at the same time |
 | Pause until | empty | No irrigation before this date and time |
 
@@ -192,12 +192,14 @@ midnight* is the middle of the night at the beginning of the day.
 waits for the others to finish, and the others wait for it. Zones with it off
 may water together.
 
-**Rain limit.** Rain is added up since the zone's last irrigation. If it has
-reached the limit when the next one is due, that one is skipped and the count
-starts again (so do the solar energy sum and the day count). A zone using the
-default zone takes the default zone's limit; any other zone uses only its own.
-Run now, hand use and finishing an interrupted irrigation ignore rain. Only rain
-that has already fallen counts, not forecasts.
+**Rain limit.** Rain is added up since the zone's last irrigation. As soon as it
+reaches the limit, that day counts as the zone's last irrigation day: a scheduled
+irrigation still to come that day is skipped, the day count starts from that
+day, and the rain and solar energy sums start again from zero the next day. A
+zone using a reference zone takes that zone's limit; any other zone uses only
+its own. Run now, hand use and an irrigation in progress ignore rain (the rain is
+looked at again when the irrigation ends). Only rain that has already fallen
+counts, not forecasts.
 
 **Settings that do not apply** (for example Start time with Solar noon) are
 hidden on the dashboard and shown as unavailable on the device pages. While
@@ -206,13 +208,24 @@ unavailable, automations cannot change them.
 ### The Default zone
 
 The **Default zone** appears when you install the integration. A zone with **Use
-default zone settings** on takes duration, start, end, frequency, rain limit and
-Run alone from it, and follows every change. Turning the option off brings back
-the zone's own earlier settings, or keeps the current values if it had none.
+reference zone settings** on takes duration, start, end, frequency, rain limit and
+Run alone from its **reference zone**, and follows every change. By default the
+reference zone is the Default zone. Turning the option off brings back the zone's
+own earlier settings, or keeps the current values if it had none.
 
-You can rename the Default zone on its device page. The option is then labelled
-**Use *your name* settings**. Reload the dashboard page to see the new name there;
-the device pages and status texts follow after Home Assistant restarts.
+You can rename the Default zone on its device page. Reload the dashboard page to
+see the new name there; the device pages and status texts follow after Home
+Assistant restarts.
+
+#### Another zone as the reference
+
+Choose **Take settings from** (shown while the option is on) to use any other zone
+as the reference instead of the Default zone. Only zones with settings of their
+own can be a reference, so there are no chains or loops: a zone that uses a
+reference cannot be chosen, and a zone that other zones follow cannot start using
+a reference itself until those zones are changed. If a reference zone is removed,
+the zones that followed it go back to the Default zone. A zone's dashboard page
+lists the zones that follow it.
 
 By default it only provides settings. To let it water too, choose **Reconfigure**
 on the integration page and select its irrigation switch (or a switch group). It
@@ -226,15 +239,15 @@ not.
 
 ### Offsets
 
-A zone using the default settings can adjust four of them. Each offset is added
-to the default zone's value, follows its changes, and starts at 0.
+A zone using a reference zone can adjust four of its settings. Each offset is added
+to the reference zone's value, follows its changes, and starts at 0.
 
 | Offset | Effect | Limits on the result |
 |---|---|---|
-| Start time | Minutes later (negative is earlier) than the default zone's start, in any start mode. End-by is not shifted | The start stays on the same day |
+| Start time | Minutes later (negative is earlier) than the reference zone's start, in any start mode. End-by is not shifted | The start stays on the same day |
 | Duration | Minutes more or less | 1 to 720 minutes |
-| Rain limit | mm more or less. Only while the default zone has a rain limit | At least 0.5 mm: an offset cannot turn the limit off |
-| Solar threshold | Energy more or less. Only while the default zone uses solar energy and has a threshold | At least 0.1 |
+| Rain limit | mm more or less. Only while the reference zone has a rain limit | At least 0.5 mm: an offset cannot turn the limit off |
+| Solar threshold | Energy more or less. Only while the reference zone uses solar energy and has a threshold | At least 0.1 |
 
 Offsets are ignored while the zone uses its own settings, and kept for when it
 is switched back. Turning the default settings off restores the zone's own
@@ -290,7 +303,32 @@ The dashboard has an overview page and one page per zone. It follows the zones y
 add or remove (reload the page after a change). The overview shows each zone's
 status and buttons; the state of its irrigation switch is on the zone's page.
 
-**Show explanations**, under *All zones* on the overview, shows or hides the
+Every zone has a **Last days** row (the last 7 days), on its own page and in its section of the
+overview: one icon per day with the weekday under it. Today is grey until the day
+is over; past days are coloured. When several things happen on one day, the
+strongest is shown, in this order:
+
+| Icon | Meaning |
+| --- | --- |
+| red alert circle | error |
+| blue water pump | irrigated by schedule |
+| blue hand and water | irrigated by hand (Run now, or the switch turned on) |
+| blue skip arrow | skipped by you |
+| blue pouring rain | rain limit reached: counted as an irrigation day |
+| yellow sun clock | waiting for enough sunshine |
+| blue calendar clock | waiting for the next irrigation day |
+| grey pause circle | paused |
+| small grey dot | nothing was due |
+
+The history starts when you update to this version and keeps 10 days. It comes
+from a sensor that is hidden by default (*Last days*, under the zone's device).
+
+To add a zone, use the **Go to integration setup** link on the overview. It opens
+the Easy watering setup page, where **Add irrigation zone** is. (Home Assistant
+cannot open that dialog from a dashboard.) The Default zone's page is among the
+dashboard's pages (the tabs at the top).
+
+**Show explanations**, shown at the top of every page, shows or hides the
 explanation texts on every page. It is on by default, is the same for all users
 and devices, and is also available as the switch *Show dashboard explanations*.
 Statuses, values, history links and the weather data credit stay visible.
@@ -299,7 +337,7 @@ Statuses, values, history links and the weather data credit stay visible.
 
 Links next to the solar threshold and the rain limit (**Show solar energy
 history** and **Show rain history**) open charts of the data in use: per day for
-30 days and per hour for 3 days, from Open-Meteo or from your sensor. The
+30 days, from Open-Meteo or from your sensor. The
 integration stores them in Home Assistant's long-term statistics, so the
 *Recorder* integration must be enabled (it is by default). With your own sensor
 the bar charts start when you choose it. The page also shows the sensor's own
@@ -388,6 +426,9 @@ dashboard). A new language also needs its code in the `LANGUAGES` list of
 `frontend/easy-watering-strategy.js`.
 
 ## Development
+
+Thinking of forking or changing it? [DEVELOPERS.md](DEVELOPERS.md) explains where
+things are calculated, stored and shown, and how the code flows.
 
 The scheduling logic is plain Python, separate from Home Assistant, and has
 automated tests:

@@ -199,7 +199,7 @@ class Controller:
         wanted = {zone_id for zone_id, *_ in configured}
         for zone_id in list(self.engine.zones):
             if zone_id not in wanted:
-                zone = self.engine.zones.pop(zone_id)
+                zone = self.engine.remove_zone(zone_id, now)
                 if zone.state.run or zone.state.command:
                     self._orphans.add(zone.switch)
         for order, (zone_id, name, switch, data) in enumerate(configured):
@@ -219,6 +219,7 @@ class Controller:
                 zone.state.error = None
             zone.name = name
             zone.order = order
+        self.engine.repair_references(now)
         # A switch that is in use again must not be treated as left over.
         self._orphans -= {zone.switch for zone in self.engine.zones.values()}
 
@@ -507,6 +508,27 @@ class Controller:
     def set_use_default(self, zone_id: str, on: bool) -> None:
         self.engine.set_use_default(zone_id, on, dt_util.utcnow())
         self._after_change()
+
+    @callback
+    def set_reference(self, zone_id: str, label: str) -> None:
+        """Choose, by the name shown to the user, the zone to take settings from."""
+        reference = next(
+            (zid for zid, name in self.reference_labels(zone_id).items() if name == label),
+            None,
+        )
+        self.engine.set_reference(zone_id, reference, dt_util.utcnow())
+        self._after_change()
+
+    def reference_labels(self, zone_id: str) -> dict[str | None, str]:
+        """Zone id (None is the default zone) -> the name shown in the choice."""
+        labels: dict[str | None, str] = {None: self.default_name}
+        for zone in self.engine.possible_references(zone_id):
+            label, number = zone.name, 1
+            while label in labels.values():
+                number += 1
+                label = f"{zone.name} ({number})"
+            labels[zone.zone_id] = label
+        return labels
 
     @callback
     def set_show_explanations(self, show: bool) -> None:

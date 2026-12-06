@@ -107,7 +107,7 @@
         "name": "Detalls de l'estat"
       },
       "next_start": {
-        "name": "Pròxim inici"
+        "name": "Inici com a molt tard"
       },
       "planned_end": {
         "name": "Final previst"
@@ -121,11 +121,8 @@
       "last_delivered": {
         "name": "Durada de l'últim reg"
       },
-      "solar_needed": {
-        "name": "Energia solar que falta"
-      },
-      "days_since": {
-        "name": "Dies des de l'últim reg"
+      "solar_since": {
+        "name": "Solar des de l'últim cicle"
       },
       "rain": {
         "name": "Pluja des de l'últim cicle"
@@ -135,6 +132,9 @@
       },
       "rain_today": {
         "name": "Pluja d'avui"
+      },
+      "history": {
+        "name": "Últims dies"
       }
     },
     "number": {
@@ -186,6 +186,9 @@
           "days": "Cada N dies",
           "solar": "Energia solar"
         }
+      },
+      "reference": {
+        "name": "Pren els ajustos de"
       }
     },
     "switch": {
@@ -205,7 +208,7 @@
         "name": "Mostra les explicacions al tauler"
       },
       "use_default": {
-        "name": "Fes servir la configuració de {default_name}"
+        "name": "Usa els ajustos de la zona de referència"
       },
       "keep_switches_on": {
         "name": "Torna a encendre interruptors"
@@ -251,6 +254,9 @@
     },
     "busy": {
       "message": "Aquesta zona ja està regant o fa cua."
+    },
+    "reference_in_use": {
+      "message": "Altres zones prenen els seus ajustos d'aquesta zona: {zones}. Canvia-les primer."
     }
   }
 }

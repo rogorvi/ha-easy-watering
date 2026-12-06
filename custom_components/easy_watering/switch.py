@@ -8,15 +8,17 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .controller import Controller
+from .const import DOMAIN
 from .entity import (
     IrrigationEntity,
     SettingEntity,
     add_setting_entities,
     add_zone_entities,
 )
+from .logic.engine import ReferenceInUse
 
 SWITCHES = ("use_end_by", "end_next_day", "protect_duration", "run_alone")
 
@@ -61,21 +63,23 @@ class ZoneSwitch(SettingEntity, SwitchEntity):
 
 
 class UseDefault(IrrigationEntity, SwitchEntity):
-    """On: the zone takes its settings from the default zone."""
+    """On: the zone takes its settings from a reference zone."""
 
     _attr_entity_category = EntityCategory.CONFIG
-
-    def __init__(self, controller: Controller, zone_id: str, key: str) -> None:
-        super().__init__(controller, zone_id, key)
-        # The label names the default zone as the user calls it.
-        self._attr_translation_placeholders = {"default_name": controller.default_name}
 
     @property
     def is_on(self) -> bool:
         return self.zone.use_default
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        self.controller.set_use_default(self.zone_id, True)
+        try:
+            self.controller.set_use_default(self.zone_id, True)
+        except ReferenceInUse as error:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="reference_in_use",
+                translation_placeholders={"zones": ", ".join(error.names)},
+            ) from error
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self.controller.set_use_default(self.zone_id, False)

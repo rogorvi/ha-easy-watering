@@ -34,8 +34,8 @@ class ZoneView:
     remaining_min: int | None = None
     last_end: datetime | None = None
     last_delivered_min: float | None = None
-    solar_needed: float | None = None
-    days_since: int | None = None
+    solar_needed: float | None = None  # still missing, for the status text
+    solar_since: float | None = None  # collected since the last cycle
     rain_mm: float | None = None
     skip_next: bool = False
 
@@ -183,11 +183,6 @@ def _view(engine, zone, now, request, schedule, t: Texts) -> ZoneView:
     )
     if state.last_delivered_s is not None:
         view.last_delivered_min = round(state.last_delivered_s / 60, 1)
-    irrigated = state.last_irrigated_day or (
-        state.last_finished_at and engine.local_day(state.last_finished_at)
-    )
-    if irrigated:
-        view.days_since = (today - irrigated).days
     rain = engine.rain_since(zone, now)
     view.rain_mm = round(rain, 1)
     limit = engine.rain_limit(zone)
@@ -207,6 +202,7 @@ def _view(engine, zone, now, request, schedule, t: Texts) -> ZoneView:
     if s.spacing_mode == SpacingMode.SOLAR and threshold is not None:
         have = engine.solar.total(engine.cycle_start(zone), now)
         view.solar_needed = round(max(0.0, threshold - have), 2)
+        view.solar_since = round(have, 2)
 
     def next_note() -> str:
         return t("status.next_run", when=fmt.moment(next_start)) if next_start else ""
