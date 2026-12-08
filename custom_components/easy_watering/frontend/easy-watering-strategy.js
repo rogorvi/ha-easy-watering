@@ -587,6 +587,8 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
       markdown(t("go_to_setup", { url: SETUP_PATH })),
       help(markdown(t("help_add_zone", { add: t("add_zone") }))),
       help(markdown(generalHelp(defaultName))),
+      // The badges of the zone sections below.
+      (defaultZone || zones.length) && help(markdown(buttonHelp())),
     ].filter(Boolean),
   };
   const irrigating = defaultZone ? [defaultZone, ...zones] : zones;
