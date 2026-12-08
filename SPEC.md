@@ -1,6 +1,6 @@
 # Easy watering: specification
 
-Version 1.3.0. Date: 2026-12-03. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
+Version 1.3.1. Date: 2026-12-03. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
 
 ## 1. Goal
 A simple, configurable, UI-only Home Assistant custom integration (HACS) that schedules plant irrigation per zone and drives the irrigation switches itself. It aims to simulate the decisions a person takes when watering plants.
