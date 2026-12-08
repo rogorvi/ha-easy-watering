@@ -1,0 +1,267 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy watering",
+        "data": {
+          "default_name": "Nom de la zone par défaut",
+          "pv_sensor": "Capteur d'énergie solaire (facultatif)",
+          "rain_sensor": "Capteur de pluie (facultatif)",
+          "default_switch": "Interrupteur d'arrosage de la zone par défaut (facultatif)",
+          "notify_targets": "Téléphones à prévenir (facultatif)"
+        },
+        "data_description": {
+          "default_name": "La zone par défaut contient les réglages que les autres zones peuvent partager. Vous pouvez la renommer ici.",
+          "pv_sensor": "Un capteur donnant l'énergie totale produite par vos panneaux solaires (Wh, kWh ou MWh) ; ceux qui se remettent à zéro chaque jour conviennent aussi. Laissé vide, l'irradiance solaire intégrée d'Open-Meteo est utilisée. Le modifier efface l'historique solaire et les seuils.",
+          "rain_sensor": "Un capteur donnant un total de pluie croissant (mm, cm ou in) ; les totaux remis à zéro chaque jour conviennent aussi, pas les capteurs d'intensité. Laissé vide, les données météo d'Open-Meteo pour votre domicile sont utilisées.",
+          "default_switch": "Choisissez un interrupteur si la zone par défaut doit aussi arroser, avec ses propres réglages, comme toute zone. Laissez vide si elle sert seulement à fournir des réglages aux autres zones. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs.",
+          "notify_targets": "Les erreurs apparaissent toujours sous forme de notification dans Home Assistant. Les téléphones sélectionnés ici les reçoivent aussi. Un téléphone figure dans la liste lorsque l'application Home Assistant qui y est installée est autorisée à envoyer des notifications."
+        }
+      },
+      "reconfigure": {
+        "title": "Easy watering",
+        "data": {
+          "default_name": "Nom de la zone par défaut",
+          "pv_sensor": "Capteur d'énergie solaire (facultatif)",
+          "rain_sensor": "Capteur de pluie (facultatif)",
+          "default_switch": "Interrupteur d'arrosage de la zone par défaut (facultatif)",
+          "notify_targets": "Téléphones à prévenir (facultatif)"
+        },
+        "data_description": {
+          "default_name": "La zone par défaut contient les réglages que les autres zones peuvent partager. Vous pouvez la renommer ici.",
+          "pv_sensor": "Un capteur donnant l'énergie totale produite par vos panneaux solaires (Wh, kWh ou MWh) ; ceux qui se remettent à zéro chaque jour conviennent aussi. Laissé vide, l'irradiance solaire intégrée d'Open-Meteo est utilisée. Le modifier efface l'historique solaire et les seuils.",
+          "rain_sensor": "Un capteur donnant un total de pluie croissant (mm, cm ou in) ; les totaux remis à zéro chaque jour conviennent aussi, pas les capteurs d'intensité. Laissé vide, les données météo d'Open-Meteo pour votre domicile sont utilisées.",
+          "default_switch": "Choisissez un interrupteur si la zone par défaut doit aussi arroser, avec ses propres réglages, comme toute zone. Laissez vide si elle sert seulement à fournir des réglages aux autres zones. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs.",
+          "notify_targets": "Les erreurs apparaissent toujours sous forme de notification dans Home Assistant. Les téléphones sélectionnés ici les reçoivent aussi. Un téléphone figure dans la liste lorsque l'application Home Assistant qui y est installée est autorisée à envoyer des notifications."
+        }
+      }
+    },
+    "error": {
+      "switch_in_use": "Une zone utilise déjà cet interrupteur.",
+      "own_switch": "Choisissez l'interrupteur de votre matériel d'arrosage, pas un réglage d'Easy watering."
+    },
+    "abort": {
+      "reconfigure_successful": "Réglages enregistrés.",
+      "single_instance_allowed": "Easy watering est déjà configuré."
+    }
+  },
+  "config_subentries": {
+    "zone": {
+      "entry_type": "Zone d'arrosage",
+      "initiate_flow": {
+        "user": "Ajouter une zone d'arrosage",
+        "reconfigure": "Modifier la zone"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter une zone d'arrosage",
+          "description": "Pour arroser une zone avec plusieurs interrupteurs, créez d'abord un groupe : Paramètres > Appareils et services > Entrées > Créer une entrée > Groupe > Groupe d'interrupteurs. Activez « Toutes les entités », puis sélectionnez le groupe ci-dessous. Le groupe n'est alors considéré comme allumé que si tous ses interrupteurs le sont, ce qui permet de détecter qu'un seul s'éteint ou tombe en panne. [À propos des groupes]({group_url}).",
+          "data": {
+            "name": "Nom de la zone",
+            "switch": "Interrupteur d'arrosage",
+            "use_default": "Utiliser les réglages de {default_name}"
+          },
+          "data_description": {
+            "switch": "L'interrupteur qui arrose cette zone tant qu'il est allumé. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs (voir ci-dessus).",
+            "use_default": "Activé : la durée, le début, la fin, la fréquence, la limite de pluie et « Arroser seule » viennent de {default_name} et suivent ses changements. Vous pouvez ensuite ajouter des décalages pour l'heure de début, la durée, la limite de pluie et le seuil solaire. Désactivé : la zone démarre avec une copie modifiable. Vous pouvez changer à tout moment. Une heure de début déjà passée aujourd'hui commence demain."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifier la zone",
+          "description": "Pour arroser une zone avec plusieurs interrupteurs, créez d'abord un groupe : Paramètres > Appareils et services > Entrées > Créer une entrée > Groupe > Groupe d'interrupteurs. Activez « Toutes les entités », puis sélectionnez le groupe ci-dessous. Le groupe n'est alors considéré comme allumé que si tous ses interrupteurs le sont, ce qui permet de détecter qu'un seul s'éteint ou tombe en panne. [À propos des groupes]({group_url}).",
+          "data": {
+            "name": "Nom de la zone",
+            "switch": "Interrupteur d'arrosage"
+          },
+          "data_description": {
+            "switch": "L'interrupteur qui arrose cette zone tant qu'il est allumé. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs (voir ci-dessus)."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Saisissez un nom.",
+        "switch_in_use": "Une autre zone utilise déjà cet interrupteur.",
+        "own_switch": "Choisissez l'interrupteur de votre matériel d'arrosage, pas un réglage d'Easy watering."
+      },
+      "abort": {
+        "reconfigure_successful": "Zone enregistrée."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "État",
+        "state": {
+          "error": "Erreur",
+          "irrigating": "Arrosage en cours",
+          "paused": "En pause",
+          "queued": "En file d'attente",
+          "scheduled": "Programmé",
+          "skipped": "Sauté",
+          "done": "Terminé",
+          "waiting": "En attente"
+        }
+      },
+      "status_text": {
+        "name": "Détails de l'état"
+      },
+      "next_start": {
+        "name": "Début au plus tard"
+      },
+      "planned_end": {
+        "name": "Fin prévue"
+      },
+      "remaining": {
+        "name": "Temps restant"
+      },
+      "last_irrigation": {
+        "name": "Dernier arrosage"
+      },
+      "last_delivered": {
+        "name": "Durée du dernier arrosage"
+      },
+      "solar_since": {
+        "name": "Solaire depuis le dernier cycle"
+      },
+      "rain": {
+        "name": "Pluie depuis le dernier cycle"
+      },
+      "solar_today": {
+        "name": "Énergie solaire du jour"
+      },
+      "rain_today": {
+        "name": "Pluie du jour"
+      },
+      "history": {
+        "name": "Derniers jours"
+      }
+    },
+    "number": {
+      "duration": {
+        "name": "Durée d'arrosage"
+      },
+      "start_offset": {
+        "name": "Décalage du début"
+      },
+      "every_n_days": {
+        "name": "Arroser tous les"
+      },
+      "solar_threshold": {
+        "name": "Seuil d'énergie solaire"
+      },
+      "max_days": {
+        "name": "Maximum de jours sans arrosage"
+      },
+      "rain_limit": {
+        "name": "Limite de pluie"
+      },
+      "adjust_start": {
+        "name": "Décalage : heure de début"
+      },
+      "adjust_duration": {
+        "name": "Décalage : durée"
+      },
+      "adjust_rain_limit": {
+        "name": "Décalage : limite de pluie"
+      },
+      "adjust_solar_threshold": {
+        "name": "Décalage : seuil solaire"
+      }
+    },
+    "select": {
+      "start_mode": {
+        "name": "Mode de début",
+        "state": {
+          "fixed": "Heure fixe",
+          "sunrise": "Lever du soleil",
+          "sunset": "Coucher du soleil",
+          "solar_noon": "Midi solaire",
+          "solar_midnight": "Minuit solaire"
+        }
+      },
+      "spacing_mode": {
+        "name": "Fréquence",
+        "state": {
+          "days": "Tous les N jours",
+          "solar": "Énergie solaire"
+        }
+      },
+      "reference": {
+        "name": "Reprendre les réglages de"
+      }
+    },
+    "switch": {
+      "use_end_by": {
+        "name": "Utiliser une heure limite"
+      },
+      "end_next_day": {
+        "name": "L'heure limite est le lendemain"
+      },
+      "protect_duration": {
+        "name": "Protéger la durée"
+      },
+      "run_alone": {
+        "name": "Arroser seule"
+      },
+      "show_explanations": {
+        "name": "Afficher les explications du tableau de bord"
+      },
+      "use_default": {
+        "name": "Utiliser les réglages de la zone de référence"
+      },
+      "keep_switches_on": {
+        "name": "Rallumer les interrupteurs"
+      },
+      "notify_switch_off": {
+        "name": "Signaler les extinctions"
+      }
+    },
+    "time": {
+      "start_time": {
+        "name": "Heure de début"
+      },
+      "end_by": {
+        "name": "Heure limite"
+      }
+    },
+    "datetime": {
+      "global_pause_until": {
+        "name": "Suspendre toutes les zones jusqu'au"
+      },
+      "pause_until": {
+        "name": "Suspendre jusqu'au"
+      }
+    },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "Sauter actif"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Arroser"
+      },
+      "stop": {
+        "name": "Arrêter"
+      },
+      "skip_next": {
+        "name": "Sauter"
+      }
+    }
+  },
+  "exceptions": {
+    "not_ready": {
+      "message": "Easy watering n'est pas encore prêt."
+    },
+    "paused": {
+      "message": "Impossible d'arroser maintenant : l'arrosage est en pause."
+    },
+    "busy": {
+      "message": "Cette zone arrose déjà ou est en file d'attente."
+    },
+    "reference_in_use": {
+      "message": "D'autres zones reprennent leurs réglages de cette zone : {zones}. Modifiez-les d'abord."
+    }
+  }
+}

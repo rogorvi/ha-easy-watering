@@ -1,0 +1,267 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Easy watering",
+        "data": {
+          "default_name": "Name der Standardzone",
+          "pv_sensor": "Solarenergie-Sensor (optional)",
+          "rain_sensor": "Regensensor (optional)",
+          "default_switch": "Bewässerungsschalter der Standardzone (optional)",
+          "notify_targets": "Zu benachrichtigende Telefone (optional)"
+        },
+        "data_description": {
+          "default_name": "Die Standardzone enthält die Einstellungen, die andere Zonen gemeinsam nutzen können. Hier kannst du sie umbenennen.",
+          "pv_sensor": "Ein Sensor mit der gesamten Energie deiner Solaranlage (Wh, kWh oder MWh); täglich zurückgesetzte Sensoren funktionieren auch. Bleibt das Feld leer, wird die integrierte Sonneneinstrahlung von Open-Meteo verwendet. Eine Änderung löscht Solarverlauf und Schwellenwerte.",
+          "rain_sensor": "Ein Sensor mit einer wachsenden Regensumme (mm, cm oder in); täglich zurückgesetzte Summen funktionieren auch, Regenraten-Sensoren nicht. Bleibt das Feld leer, werden die Wetterdaten von Open-Meteo für deinen Standort verwendet.",
+          "default_switch": "Wähle einen Schalter, wenn die Standardzone mit eigenen Einstellungen wie jede Zone auch bewässern soll. Leer lassen, wenn sie nur Einstellungen für andere Zonen liefert. Für mehrere Schalter eine Schaltergruppe wählen.",
+          "notify_targets": "Fehlermeldungen erscheinen immer als Benachrichtigung in Home Assistant. Hier ausgewählte Telefone erhalten sie zusätzlich. Ein Telefon erscheint in der Liste, wenn die Home-Assistant-App darauf Benachrichtigungen senden darf."
+        }
+      },
+      "reconfigure": {
+        "title": "Easy watering",
+        "data": {
+          "default_name": "Name der Standardzone",
+          "pv_sensor": "Solarenergie-Sensor (optional)",
+          "rain_sensor": "Regensensor (optional)",
+          "default_switch": "Bewässerungsschalter der Standardzone (optional)",
+          "notify_targets": "Zu benachrichtigende Telefone (optional)"
+        },
+        "data_description": {
+          "default_name": "Die Standardzone enthält die Einstellungen, die andere Zonen gemeinsam nutzen können. Hier kannst du sie umbenennen.",
+          "pv_sensor": "Ein Sensor mit der gesamten Energie deiner Solaranlage (Wh, kWh oder MWh); täglich zurückgesetzte Sensoren funktionieren auch. Bleibt das Feld leer, wird die integrierte Sonneneinstrahlung von Open-Meteo verwendet. Eine Änderung löscht Solarverlauf und Schwellenwerte.",
+          "rain_sensor": "Ein Sensor mit einer wachsenden Regensumme (mm, cm oder in); täglich zurückgesetzte Summen funktionieren auch, Regenraten-Sensoren nicht. Bleibt das Feld leer, werden die Wetterdaten von Open-Meteo für deinen Standort verwendet.",
+          "default_switch": "Wähle einen Schalter, wenn die Standardzone mit eigenen Einstellungen wie jede Zone auch bewässern soll. Leer lassen, wenn sie nur Einstellungen für andere Zonen liefert. Für mehrere Schalter eine Schaltergruppe wählen.",
+          "notify_targets": "Fehlermeldungen erscheinen immer als Benachrichtigung in Home Assistant. Hier ausgewählte Telefone erhalten sie zusätzlich. Ein Telefon erscheint in der Liste, wenn die Home-Assistant-App darauf Benachrichtigungen senden darf."
+        }
+      }
+    },
+    "error": {
+      "switch_in_use": "Eine Zone verwendet diesen Schalter bereits.",
+      "own_switch": "Wähle den Schalter deiner Bewässerungsanlage, keine Einstellung von Easy watering."
+    },
+    "abort": {
+      "reconfigure_successful": "Einstellungen gespeichert.",
+      "single_instance_allowed": "Easy watering ist bereits eingerichtet."
+    }
+  },
+  "config_subentries": {
+    "zone": {
+      "entry_type": "Bewässerungszone",
+      "initiate_flow": {
+        "user": "Bewässerungszone hinzufügen",
+        "reconfigure": "Zone ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Bewässerungszone hinzufügen",
+          "description": "Um eine Zone mit mehreren Schaltern zu bewässern, erstelle zuerst eine Gruppe: Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Gruppe > Schaltergruppe. Schalte „Alle Entitäten“ ein und wähle unten die Gruppe. Die Gruppe gilt dann nur als eingeschaltet, solange alle ihre Schalter eingeschaltet sind. So wird bemerkt, wenn ein einzelner Schalter ausgeht oder ausfällt. [Über Gruppen]({group_url}).",
+          "data": {
+            "name": "Name der Zone",
+            "switch": "Bewässerungsschalter",
+            "use_default": "Einstellungen von {default_name} verwenden"
+          },
+          "data_description": {
+            "switch": "Der Schalter, der diese Zone bewässert, solange er eingeschaltet ist. Für mehrere Schalter eine Schaltergruppe wählen (siehe oben).",
+            "use_default": "Ein: Dauer, Start, Ende, Häufigkeit, Regengrenze und „Allein bewässern“ kommen von {default_name} und folgen dessen Änderungen. Danach kannst du Abweichungen für Startzeit, Dauer, Regengrenze und Solarschwelle ergänzen. Aus: Die Zone beginnt mit einer Kopie, die du ändern kannst. Du kannst jederzeit umschalten. Eine heute schon verstrichene Startzeit beginnt morgen."
+          }
+        },
+        "reconfigure": {
+          "title": "Zone ändern",
+          "description": "Um eine Zone mit mehreren Schaltern zu bewässern, erstelle zuerst eine Gruppe: Einstellungen > Geräte & Dienste > Helfer > Helfer erstellen > Gruppe > Schaltergruppe. Schalte „Alle Entitäten“ ein und wähle unten die Gruppe. Die Gruppe gilt dann nur als eingeschaltet, solange alle ihre Schalter eingeschaltet sind. So wird bemerkt, wenn ein einzelner Schalter ausgeht oder ausfällt. [Über Gruppen]({group_url}).",
+          "data": {
+            "name": "Name der Zone",
+            "switch": "Bewässerungsschalter"
+          },
+          "data_description": {
+            "switch": "Der Schalter, der diese Zone bewässert, solange er eingeschaltet ist. Für mehrere Schalter eine Schaltergruppe wählen (siehe oben)."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Gib einen Namen ein.",
+        "switch_in_use": "Eine andere Zone verwendet diesen Schalter bereits.",
+        "own_switch": "Wähle den Schalter deiner Bewässerungsanlage, keine Einstellung von Easy watering."
+      },
+      "abort": {
+        "reconfigure_successful": "Zone gespeichert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "error": "Fehler",
+          "irrigating": "Bewässert",
+          "paused": "Pausiert",
+          "queued": "In Warteschlange",
+          "scheduled": "Geplant",
+          "skipped": "Ausgelassen",
+          "done": "Fertig",
+          "waiting": "Wartet"
+        }
+      },
+      "status_text": {
+        "name": "Statusdetails"
+      },
+      "next_start": {
+        "name": "Spätester nächster Start"
+      },
+      "planned_end": {
+        "name": "Geplantes Ende"
+      },
+      "remaining": {
+        "name": "Restzeit"
+      },
+      "last_irrigation": {
+        "name": "Letzte Bewässerung"
+      },
+      "last_delivered": {
+        "name": "Dauer der letzten Bewässerung"
+      },
+      "solar_since": {
+        "name": "Solar seit dem letzten Zyklus"
+      },
+      "rain": {
+        "name": "Regen seit dem letzten Zyklus"
+      },
+      "solar_today": {
+        "name": "Solarenergie heute"
+      },
+      "rain_today": {
+        "name": "Regen heute"
+      },
+      "history": {
+        "name": "Letzte Tage"
+      }
+    },
+    "number": {
+      "duration": {
+        "name": "Bewässerungsdauer"
+      },
+      "start_offset": {
+        "name": "Startversatz"
+      },
+      "every_n_days": {
+        "name": "Bewässern alle"
+      },
+      "solar_threshold": {
+        "name": "Solarenergie-Schwelle"
+      },
+      "max_days": {
+        "name": "Höchstens Tage ohne Bewässerung"
+      },
+      "rain_limit": {
+        "name": "Regengrenze"
+      },
+      "adjust_start": {
+        "name": "Abweichung: Startzeit"
+      },
+      "adjust_duration": {
+        "name": "Abweichung: Dauer"
+      },
+      "adjust_rain_limit": {
+        "name": "Abweichung: Regengrenze"
+      },
+      "adjust_solar_threshold": {
+        "name": "Abweichung: Solarschwelle"
+      }
+    },
+    "select": {
+      "start_mode": {
+        "name": "Startmodus",
+        "state": {
+          "fixed": "Feste Uhrzeit",
+          "sunrise": "Sonnenaufgang",
+          "sunset": "Sonnenuntergang",
+          "solar_noon": "Sonnenhöchststand",
+          "solar_midnight": "Sonnen-Mitternacht"
+        }
+      },
+      "spacing_mode": {
+        "name": "Häufigkeit",
+        "state": {
+          "days": "Alle N Tage",
+          "solar": "Solarenergie"
+        }
+      },
+      "reference": {
+        "name": "Einstellungen übernehmen von"
+      }
+    },
+    "switch": {
+      "use_end_by": {
+        "name": "Endzeit verwenden"
+      },
+      "end_next_day": {
+        "name": "Endzeit liegt am Folgetag"
+      },
+      "protect_duration": {
+        "name": "Dauer schützen"
+      },
+      "run_alone": {
+        "name": "Allein bewässern"
+      },
+      "show_explanations": {
+        "name": "Erklärungen im Dashboard anzeigen"
+      },
+      "use_default": {
+        "name": "Einstellungen der Referenzzone verwenden"
+      },
+      "keep_switches_on": {
+        "name": "Schalter wieder einschalten"
+      },
+      "notify_switch_off": {
+        "name": "Abschaltungen melden"
+      }
+    },
+    "time": {
+      "start_time": {
+        "name": "Startzeit"
+      },
+      "end_by": {
+        "name": "Spätestes Ende"
+      }
+    },
+    "datetime": {
+      "global_pause_until": {
+        "name": "Alle Zonen pausieren bis"
+      },
+      "pause_until": {
+        "name": "Pausieren bis"
+      }
+    },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "Auslassen aktiv"
+      }
+    },
+    "button": {
+      "run_now": {
+        "name": "Jetzt"
+      },
+      "stop": {
+        "name": "Stopp"
+      },
+      "skip_next": {
+        "name": "Auslassen"
+      }
+    }
+  },
+  "exceptions": {
+    "not_ready": {
+      "message": "Easy watering ist noch nicht bereit."
+    },
+    "paused": {
+      "message": "Jetzt nicht möglich: Die Bewässerung ist pausiert."
+    },
+    "busy": {
+      "message": "Diese Zone bewässert bereits oder wartet."
+    },
+    "reference_in_use": {
+      "message": "Andere Zonen übernehmen ihre Einstellungen von dieser Zone: {zones}. Ändere zuerst diese."
+    }
+  }
+}

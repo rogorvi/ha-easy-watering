@@ -215,81 +215,100 @@ const toggleCard = () =>
 const statusText = (ids) =>
   ids.status_text && markdown(`{{ states('${ids.status_text}') }}`);
 
-// The same three actions as small round icons on the right of a heading, to
-// save a row of big buttons. The pages of a zone keep the labelled buttons.
-const actionBadge = (entity, icon, color) =>
-  entity && {
-    type: "button",
-    icon,
-    color,
-    tap_action: {
-      action: "perform-action",
-      perform_action: "button.press",
-      target: { entity_id: entity },
-    },
-  };
+// Icons of the badges, also used in the help text that explains them.
+const ICONS = {
+  run_now: "mdi:play",
+  stop: "mdi:stop",
+  skip_next: "mdi:skip-next",
+  pause_until: "mdi:pause-circle-outline",
+};
 
-const AMBER = "#FFA000";
-
-// Badges at the top of a zone page: the actions, the pause and the
-// explanations toggle. Skip next has a grey and an amber twin; only the one
-// that fits the state of "Skip next active" is shown.
+// Badges at the top of a zone page and on its heading in the overview. They
+// only show icons and use Home Assistant's own state colours; what each one
+// does is explained under the status. Skip next is the badge of "Skip next
+// active" (so its colour follows on/off) and presses the Skip next button.
 const pageBadges = (ids) => {
   const press = (entity) => ({
     action: "perform-action",
     perform_action: "button.press",
     target: { entity_id: entity },
   });
-  const badge = (entity, name, icon, color, extra = {}) =>
+  const badge = (entity, icon, extra = {}) =>
     entity && {
       type: "entity",
       entity,
-      name,
       icon,
-      color,
-      show_name: true,
+      show_name: false,
       show_state: false,
       ...extra,
     };
-  const action = (entity, name, icon, color, extra) =>
-    badge(entity, name, icon, color, { tap_action: press(entity), ...extra });
-  const skipName = t("button_skip_next");
-  const on = (state) => ({
+  // The date of the pause is only shown while there is one.
+  const pause = (set) => ({
     visibility: [
-      { condition: "state", entity: ids.skip_next_active, state },
+      set
+        ? { condition: "state", entity: ids.pause_until, state_not: "unknown" }
+        : { condition: "state", entity: ids.pause_until, state: "unknown" },
     ],
   });
   return [
-    action(ids.run_now, t("button_run_now"), "mdi:play", THEME_COLOR),
-    action(ids.stop, t("button_stop"), "mdi:stop", DAYS.error[1]),
-    ids.skip_next_active
-      ? action(ids.skip_next, skipName, "mdi:skip-next", "#707070", on("off"))
-      : action(ids.skip_next, skipName, "mdi:skip-next", "#707070"),
-    ids.skip_next_active &&
-      action(ids.skip_next, skipName, "mdi:skip-next", AMBER, on("on")),
-    badge(
-      ids.pause_until,
-      t("row_pause_until"),
-      "mdi:pause-circle-outline",
-      "#707070",
-      { show_state: true, tap_action: { action: "more-info" } },
-    ),
-    badge(
-      explainToggle,
-      t("show_explanations"),
-      "mdi:help-circle-outline",
-      THEME_COLOR,
-      { tap_action: { action: "toggle" } },
-    ),
+    badge(ids.run_now, ICONS.run_now, { tap_action: press(ids.run_now) }),
+    badge(ids.stop, ICONS.stop, { tap_action: press(ids.stop) }),
+    ids.skip_next &&
+      badge(ids.skip_next_active || ids.skip_next, ICONS.skip_next, {
+        tap_action: press(ids.skip_next),
+      }),
+    badge(ids.pause_until, ICONS.pause_until, {
+      tap_action: { action: "more-info" },
+      ...pause(false),
+    }),
+    badge(ids.pause_until, ICONS.pause_until, {
+      show_state: true,
+      tap_action: { action: "more-info" },
+      ...pause(true),
+    }),
+    badge(explainToggle, "mdi:help-circle-outline", {
+        tap_action: { action: "toggle" },
+      }),
   ].filter(Boolean);
 };
 
-const actionBadges = (ids) =>
-  [
-    actionBadge(ids.run_now, "mdi:play", THEME_COLOR),
-    actionBadge(ids.stop, "mdi:stop", DAYS.error[1]),
-    actionBadge(ids.skip_next, "mdi:skip-next", "#707070"),
+// The same actions as bigger round badges on a zone's heading in the overview.
+// A button badge has no state of its own, so the colours Home Assistant uses
+// for states are set here, and the badges that depend on a state come in pairs
+// of which only one is visible.
+const INACTIVE = "var(--state-inactive-color)";
+const ACTIVE = "var(--state-active-color)";
+
+const headingBadges = (ids) => {
+  const badge = (icon, color, tap_action, entity, test) => ({
+    type: "button",
+    icon,
+    color,
+    tap_action,
+    ...(entity
+      ? { visibility: [{ condition: "state", entity, ...test }] }
+      : {}),
+  });
+  const press = (entity) => ({
+    action: "perform-action",
+    perform_action: "button.press",
+    target: { entity_id: entity },
+  });
+  const pauseInfo = { action: "more-info", entity: ids.pause_until };
+  const skip = ids.skip_next && press(ids.skip_next);
+  const twin = ids.skip_next_active;
+  const pause = ids.pause_until;
+  return [
+    ids.run_now && badge(ICONS.run_now, THEME_COLOR, press(ids.run_now)),
+    ids.stop && badge(ICONS.stop, DAYS.error[1], press(ids.stop)),
+    skip && badge(ICONS.skip_next, INACTIVE, skip, twin, { state: "off" }),
+    skip && twin && badge(ICONS.skip_next, ACTIVE, skip, twin, { state: "on" }),
+    pause &&
+      badge(ICONS.pause_until, INACTIVE, pauseInfo, pause, { state: "unknown" }),
+    pause &&
+      badge(ICONS.pause_until, ACTIVE, pauseInfo, pause, { state_not: "unknown" }),
   ].filter(Boolean);
+};
 
 // Explanations. Those with conditions are templates, so only what applies is
 // shown. Names of buttons and settings come from the same texts as their labels.
@@ -318,12 +337,14 @@ const say = (key, values = {}) => t(key, { ...names(), ...values });
 
 const paragraphs = (...parts) => parts.filter(Boolean).join("\n\n");
 
+const withIcon = (icon, text) => `<ha-icon icon="${icon}"></ha-icon> ${text}`;
+
 const buttonHelp = () =>
   paragraphs(
-    say("help_buttons_run_now"),
-    say("help_buttons_stop"),
-    say("help_buttons_skip"),
-    say("help_buttons_pause_until"),
+    withIcon(ICONS.run_now, say("help_buttons_run_now")),
+    withIcon(ICONS.stop, say("help_buttons_stop")),
+    withIcon(ICONS.skip_next, say("help_buttons_skip")),
+    withIcon(ICONS.pause_until, say("help_buttons_pause_until")),
   );
 
 const useDefault = () => t("row_use_default");
@@ -572,7 +593,7 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
   const sections = irrigating.map((zone) => ({
     type: "grid",
     cards: [
-      heading(zone.name, `${base}/${zone.path}`, actionBadges(zone.ids)),
+      heading(zone.name, `${base}/${zone.path}`, headingBadges(zone.ids)),
       statusText(zone.ids),
       lastDays(zone.ids),
     ].filter(Boolean),

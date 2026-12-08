@@ -38,33 +38,16 @@ water again, and whether the rain has done the job.
 
 ## Screenshots
 
-### Dashboard overview
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" width="300">
-</div>
-
-### Area configuration
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" width="300">
-</div>
-
-### Solar and rain helpers
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" width="300">
-</div>
-
-### Integration setup
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" width="300">
-</div>
-
+<p>
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-main-with_explanations.png" alt="Overview page with explanations" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/02-Dashboard-main-without_explanations.png" alt="Overview page without explanations" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/06-Dashboard-area-with_explanations.png" alt="A zone's page" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/08-Dashboard-area-with_explanations.png" alt="Offsets from the Default zone" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-def_area-with_explanations.png" alt="The Default zone's page" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" alt="Solar energy history" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" alt="Rain history" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/11-Integration-main.png" alt="The integration page" width="240">
+</p>
 
 ## Before you rely on it
 
@@ -302,7 +285,7 @@ zones* on the dashboard, decide what happens. Both are on by default.
 
 The dashboard has an overview page and one page per zone. It follows the zones you
 add or remove (reload the page after a change). The overview shows each zone's
-status and buttons. A zone's page has the same actions as badges at the top (Run now, Stop, Skip next, which turns amber while it is on, Pause until, and Show explanations).
+status and buttons. A zone's page has the same actions as badges at the top (icons only: Run now, Stop, Skip next, which changes colour while it is on, Pause until, and Show explanations).
 
 Every zone has a **Last days** row (the last 7 days), on its own page and in its section of the
 overview: one icon per day with the weekday under it. Today is grey until the day
