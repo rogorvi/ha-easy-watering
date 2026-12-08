@@ -177,7 +177,7 @@
     "help_general_notify": "**{notify}** : envoie une notification quand cela se produit, en précisant si l'interrupteur est rallumé.",
     "help_general_pause": "**{pause_all_until}** suspend toutes les zones jusqu'à cette date et cette heure. Pour y mettre fin plus tôt, indiquez une heure déjà passée. La pause d'une zone en particulier reste en place.",
     "help_last_days": "Ce qui s'est passé chaque jour. Seul l'événement le plus important du jour est affiché, dans l'ordre ci-dessous. Aujourd'hui reste gris jusqu'à la fin de la journée.",
-    "help_linked": "Cette zone reprend de {ref} la durée, le début, la fin, la fréquence, la limite de pluie et « {run_alone} ». Ajoutez des décalages ci-dessous pour les ajuster, ou désactivez l'option pour donner à cette zone ses propres réglages. Choisissez la zone de référence ci-dessus.",
+    "help_linked": "Cette zone reprend de {ref} la durée, le début, la fin, la fréquence et la limite de pluie. Ajoutez des décalages ci-dessous pour les ajuster, ou désactivez l'option pour donner à cette zone ses propres réglages. Choisissez la zone de référence ci-dessus.",
     "help_offsets": "Les décalages s'ajoutent aux valeurs de la zone de référence. 0 les conserve ; un nombre négatif les diminue ou avance le début.",
     "help_offsets_shown": "Les décalages de la limite de pluie et du seuil solaire apparaissent quand la zone de référence les utilise.",
     "help_rain": "**Limite de pluie :** si la pluie depuis le dernier arrosage l'atteint au moment du suivant, celui-ci est sauté et le décompte de pluie recommence. 0 la désactive.",

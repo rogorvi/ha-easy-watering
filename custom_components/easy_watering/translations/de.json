@@ -63,7 +63,7 @@
           },
           "data_description": {
             "switch": "Der Schalter, der diese Zone bewässert, solange er eingeschaltet ist. Für mehrere Schalter eine Schaltergruppe wählen (siehe oben).",
-            "use_default": "Ein: Dauer, Start, Ende, Häufigkeit, Regengrenze und „Allein bewässern“ kommen von {default_name} und folgen dessen Änderungen. Danach kannst du Abweichungen für Startzeit, Dauer, Regengrenze und Solarschwelle ergänzen. Aus: Die Zone beginnt mit einer Kopie, die du ändern kannst. Du kannst jederzeit umschalten. Eine heute schon verstrichene Startzeit beginnt morgen."
+            "use_default": "Ein: Dauer, Start, Ende, Häufigkeit und Regengrenze kommen von {default_name} und folgen dessen Änderungen. Danach kannst du Abweichungen für Startzeit, Dauer, Regengrenze und Solarschwelle ergänzen. Aus: Die Zone beginnt mit einer Kopie, die du ändern kannst. Du kannst jederzeit umschalten. Eine heute schon verstrichene Startzeit beginnt morgen."
           }
         },
         "reconfigure": {

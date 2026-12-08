@@ -6,7 +6,7 @@ from homeassistant.const import Platform
 
 DOMAIN = "easy_watering"
 NAME = "Easy watering"
-VERSION = "1.2.1"
+VERSION = "1.2.0"
 
 SUBENTRY_ZONE = "zone"
 CONF_SOLAR_SOURCE = "solar_source"

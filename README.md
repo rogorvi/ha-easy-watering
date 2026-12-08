@@ -192,8 +192,8 @@ unavailable, automations cannot change them.
 ### The Default zone
 
 The **Default zone** appears when you install the integration. A zone with **Use
-reference zone settings** on takes duration, start, end, frequency, rain limit and
-Run alone from its **reference zone**, and follows every change. By default the
+reference zone settings** on takes duration, start, end, frequency and rain limit
+from its **reference zone**, and follows every change. By default the
 reference zone is the Default zone. Turning the option off brings back the zone's
 own earlier settings, or keeps the current values if it had none.
 

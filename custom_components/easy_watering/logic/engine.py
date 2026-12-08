@@ -803,8 +803,13 @@ class Engine:
             setattr(self.default, key, value)
         for zone in self.zones.values():
             if zone.use_default and self.reference_settings(zone) is self.default:
-                effective = {key: self.from_default(zone, key) for key in changes}
-                self.update_settings(zone.zone_id, now, **effective)
+                effective = {
+                    key: self.from_default(zone, key)
+                    for key in changes
+                    if key in INHERITED
+                }
+                if effective:
+                    self.update_settings(zone.zone_id, now, **effective)
 
     def set_use_default(self, zone_id: str, on: bool, now: datetime) -> None:
         zone = self.zones[zone_id]

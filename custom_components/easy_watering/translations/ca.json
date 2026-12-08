@@ -63,7 +63,7 @@
           },
           "data_description": {
             "switch": "L'interruptor que rega aquesta zona mentre està encès. Per a diversos interruptors, selecciona un grup d'interruptors (vegeu a dalt).",
-            "use_default": "Activat: la durada, l'inici, el final, la freqüència, el límit de pluja i «Rega sola» venen de {default_name} i segueixen els seus canvis. Després pots afegir desplaçaments per a l'hora d'inici, la durada, el límit de pluja i el llindar solar. Desactivat: la zona comença amb una còpia que pots canviar. Ho pots canviar en qualsevol moment. Una hora d'inici que avui ja ha passat comença demà."
+            "use_default": "Activat: la durada, l'inici, el final, la freqüència i el límit de pluja venen de {default_name} i segueixen els seus canvis. Després pots afegir desplaçaments per a l'hora d'inici, la durada, el límit de pluja i el llindar solar. Desactivat: la zona comença amb una còpia que pots canviar. Ho pots canviar en qualsevol moment. Una hora d'inici que avui ja ha passat comença demà."
           }
         },
         "reconfigure": {

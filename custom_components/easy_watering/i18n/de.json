@@ -177,7 +177,7 @@
     "help_general_notify": "**{notify}**: sendet in diesem Fall eine Benachrichtigung mit der Angabe, ob der Schalter wieder eingeschaltet wird.",
     "help_general_pause": "**{pause_all_until}** pausiert alle Zonen bis zu diesem Datum und dieser Uhrzeit. Um die Pause früher zu beenden, stelle eine bereits vergangene Zeit ein. Die Pause einer einzelnen Zone bleibt bestehen.",
     "help_last_days": "Was an jedem Tag passiert ist. Pro Tag wird nur das wichtigste Ereignis angezeigt, in der Reihenfolge unten. Heute bleibt grau, bis der Tag vorbei ist.",
-    "help_linked": "Diese Zone übernimmt Dauer, Start, Ende, Häufigkeit, Regengrenze und „{run_alone}“ von {ref}. Ergänze unten Abweichungen, um sie anzupassen, oder schalte die Option aus, um der Zone eigene Einstellungen zu geben. Wähle oben die Referenzzone.",
+    "help_linked": "Diese Zone übernimmt Dauer, Start, Ende, Häufigkeit und Regengrenze von {ref}. Ergänze unten Abweichungen, um sie anzupassen, oder schalte die Option aus, um der Zone eigene Einstellungen zu geben. Wähle oben die Referenzzone.",
     "help_offsets": "Abweichungen werden zu den Werten der Referenzzone addiert. 0 behält sie bei; eine negative Zahl senkt sie oder verschiebt den Start nach vorn.",
     "help_offsets_shown": "Die Abweichungen für Regenlimit und Solarschwelle erscheinen, wenn die Referenzzone sie verwendet.",
     "help_rain": "**Regengrenze:** Erreicht der Regen seit der letzten Bewässerung diesen Wert, wenn die nächste fällig ist, wird sie ausgelassen und die Regenzählung beginnt neu. 0 schaltet sie ab.",

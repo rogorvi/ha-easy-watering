@@ -63,7 +63,7 @@
           },
           "data_description": {
             "switch": "The switch that waters this zone while it is on. For several switches, select a switch group (see above).",
-            "use_default": "On: duration, start, end, frequency, rain limit and Run alone come from {default_name}, and follow its changes. You can then add offsets for the start time, duration, rain limit and solar threshold. Off: the zone starts with a copy of them that you can change. You can switch this at any time. A start time that has already passed today begins tomorrow."
+            "use_default": "On: duration, start, end, frequency and rain limit come from {default_name}, and follow its changes. You can then add offsets for the start time, duration, rain limit and solar threshold. Off: the zone starts with a copy of them that you can change. You can switch this at any time. A start time that has already passed today begins tomorrow."
           }
         },
         "reconfigure": {

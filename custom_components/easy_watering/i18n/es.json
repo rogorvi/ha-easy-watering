@@ -177,7 +177,7 @@
     "help_general_notify": "**{notify}**: envía una notificación cuando ocurre, e indica si el interruptor se está volviendo a encender.",
     "help_general_pause": "**{pause_all_until}** pausa todas las zonas hasta esa fecha y hora. Para terminarla antes, pon una hora ya pasada. La pausa de una zona concreta se mantiene.",
     "help_last_days": "Lo que pasó cada día. De cada día solo se muestra el evento más importante, en el orden de abajo. Hoy sigue en gris hasta que termine el día.",
-    "help_linked": "Esta zona toma de {ref} la duración, el inicio, el fin, la frecuencia, el límite de lluvia y «{run_alone}». Añade desfases abajo para ajustarlos, o desactiva la opción para dar a esta zona sus propios ajustes. Elige arriba la zona de referencia.",
+    "help_linked": "Esta zona toma de {ref} la duración, el inicio, el fin, la frecuencia y el límite de lluvia. Añade desfases abajo para ajustarlos, o desactiva la opción para dar a esta zona sus propios ajustes. Elige arriba la zona de referencia.",
     "help_offsets": "Los desfases se suman a los valores de la zona de referencia. 0 los mantiene; un número negativo los reduce o adelanta el inicio.",
     "help_offsets_shown": "Los desfases del límite de lluvia y del umbral solar aparecen cuando la zona de referencia los usa.",
     "help_rain": "**Límite de lluvia:** si la lluvia desde el último riego lo alcanza cuando toca el siguiente, este se omite y la cuenta de lluvia vuelve a empezar. 0 lo desactiva.",

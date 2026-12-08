@@ -63,7 +63,7 @@
           },
           "data_description": {
             "switch": "L'interrupteur qui arrose cette zone tant qu'il est allumé. Pour plusieurs interrupteurs, sélectionnez un groupe d'interrupteurs (voir ci-dessus).",
-            "use_default": "Activé : la durée, le début, la fin, la fréquence, la limite de pluie et « Arroser seule » viennent de {default_name} et suivent ses changements. Vous pouvez ensuite ajouter des décalages pour l'heure de début, la durée, la limite de pluie et le seuil solaire. Désactivé : la zone démarre avec une copie modifiable. Vous pouvez changer à tout moment. Une heure de début déjà passée aujourd'hui commence demain."
+            "use_default": "Activé : la durée, le début, la fin, la fréquence et la limite de pluie viennent de {default_name} et suivent ses changements. Vous pouvez ensuite ajouter des décalages pour l'heure de début, la durée, la limite de pluie et le seuil solaire. Désactivé : la zone démarre avec une copie modifiable. Vous pouvez changer à tout moment. Une heure de début déjà passée aujourd'hui commence demain."
           }
         },
         "reconfigure": {

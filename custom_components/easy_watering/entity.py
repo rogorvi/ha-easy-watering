@@ -102,7 +102,12 @@ class SettingEntity(IrrigationEntity):
 
     @property
     def available(self) -> bool:
-        if self.zone_id != DEFAULT_ZONE and self.zone.use_default:
+        # "Run alone" is the zone's own even when it follows a reference zone.
+        if (
+            self.zone_id != DEFAULT_ZONE
+            and self.zone.use_default
+            and self.setting != "run_alone"
+        ):
             return False
         return applies(self.settings, self.setting)
 

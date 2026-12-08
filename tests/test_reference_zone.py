@@ -105,3 +105,22 @@ def test_old_stored_zone_without_a_reference_loads():
     world.engine.load(data, world.now)
     assert world.engine.zones["a"].reference is None
     assert isinstance(world.engine.zones["a"].settings, ZoneSettings)
+
+
+def test_run_alone_stays_the_zones_own_while_following_a_reference():
+    world, a, b, c = world_with_zones()
+    world.engine.set_use_default("c", True, world.now)
+    world.engine.update_settings("c", world.now, run_alone=True)
+    world.engine.set_default(world.now, run_alone=False, duration_min=12)
+    assert c.settings.duration_min == 12 and c.settings.run_alone
+    world.engine.set_reference("c", "b", world.now)
+    assert c.settings.run_alone
+    world.engine.update_settings("b", world.now, run_alone=True)
+    world.engine.update_settings("c", world.now, run_alone=False)
+    world.engine.update_settings("b", world.now, run_alone=False)
+    world.engine.update_settings("b", world.now, run_alone=True)
+    assert not c.settings.run_alone
+    # turning the link off keeps it too
+    world.engine.update_settings("c", world.now, run_alone=True)
+    world.engine.set_use_default("c", False, world.now)
+    assert c.settings.run_alone

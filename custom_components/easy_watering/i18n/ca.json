@@ -177,7 +177,7 @@
     "help_general_notify": "**{notify}**: envia una notificació quan passa, i indica si l'interruptor s'està tornant a encendre.",
     "help_general_pause": "**{pause_all_until}** posa en pausa totes les zones fins a aquella data i hora. Per acabar-la abans, posa-hi una hora ja passada. La pausa d'una zona concreta es manté.",
     "help_last_days": "El que va passar cada dia. De cada dia només es mostra l'esdeveniment més important, en l'ordre de sota. Avui continua en gris fins que acabi el dia.",
-    "help_linked": "Aquesta zona pren de {ref} la durada, l'inici, el final, la freqüència, el límit de pluja i «{run_alone}». Afegeix desplaçaments a sota per ajustar-los, o desactiva l'opció per donar a aquesta zona la seva pròpia configuració. Tria a dalt la zona de referència.",
+    "help_linked": "Aquesta zona pren de {ref} la durada, l'inici, el final, la freqüència i el límit de pluja. Afegeix desplaçaments a sota per ajustar-los, o desactiva l'opció per donar a aquesta zona la seva pròpia configuració. Tria a dalt la zona de referència.",
     "help_offsets": "Els desfasaments se sumen als valors de la zona de referència. 0 els manté; un nombre negatiu els redueix o avança l'inici.",
     "help_offsets_shown": "Els desfasaments del límit de pluja i del llindar solar apareixen quan la zona de referència els fa servir.",
     "help_rain": "**Límit de pluja:** si la pluja des de l'últim reg hi arriba quan toca el següent, aquest s'omet i el recompte de pluja torna a començar. 0 el desactiva.",

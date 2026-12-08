@@ -525,7 +525,14 @@ function historyPages(hass, controller, base, help) {
 }
 
 // The settings of a zone or of the default zone: two columns.
-function settingSections(i, history, help, visibility) {
+// "Run alone" is always the zone's own, so on a zone page it is outside the
+// settings that are hidden while the zone follows a reference zone.
+const runAloneCards = (i, help) => [
+  entities(t("card_pressure"), [row(i.run_alone, t("row_run_alone"))]),
+  help(markdown(say("help_alone"))),
+];
+
+function settingSections(i, history, help, visibility, withRunAlone = true) {
   const timing = [
     heading(t("heading_when")),
     entities(t("card_start"), [
@@ -563,8 +570,7 @@ function settingSections(i, history, help, visibility) {
     entities(t("card_rain"), [row(i.rain_limit, t("row_rain_limit"))]),
     rainLink && note(rainLink),
     help(markdown(say("help_rain"))),
-    entities(t("card_pressure"), [row(i.run_alone, t("row_run_alone"))]),
-    help(markdown(say("help_alone"))),
+    ...(withRunAlone ? runAloneCards(i, help) : []),
   ];
   return [timing, spacing].map((cards) => ({
     type: "grid",
@@ -716,6 +722,7 @@ function zoneView(zone, defaultName, base, history, help, allZones) {
     ...(i.use_default
       ? offsetCards(i, usesDefault("on"), help)
       : []),
+    ...runAloneCards(i, help),
   ];
   return {
     title: zone.name,
@@ -727,7 +734,7 @@ function zoneView(zone, defaultName, base, history, help, allZones) {
         type: "grid",
         cards: cards.filter(Boolean),
       })),
-      ...settingSections(i, history, help, usesDefault("off")),
+      ...settingSections(i, history, help, usesDefault("off"), false),
     ],
   };
 }

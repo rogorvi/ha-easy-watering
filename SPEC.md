@@ -1,6 +1,6 @@
 # Easy watering: specification
 
-Version 1.2.1. Date: 2026-12-08. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
+Version 1.2.0. Date: 2026-12-03. Requires Home Assistant 2026.11 or later. Domain `easy_watering`, repository `rogorvi/ha-easy-watering`, MIT license.
 
 ## 1. Goal
 A simple, configurable, UI-only Home Assistant custom integration (HACS) that schedules plant irrigation per zone and drives the irrigation switches itself. It aims to simulate the decisions a person takes when watering plants.
@@ -27,7 +27,7 @@ A simple, configurable, UI-only Home Assistant custom integration (HACS) that sc
 | Input | Default | Notes |
 |---|---|---|
 | Irrigation switch | required | HA switch entity; on = irrigating. Several switches: use a Home Assistant switch group with "All entities" on |
-| Use default zone settings | on for new zones | takes all settings below except the switch and pauses from the default zone |
+| Use default zone settings | on for new zones | takes all settings below except the switch, Run alone and pauses from its reference zone (Run alone is always the zone's own) |
 | Rain limit | 0 (off) | mm |
 | Offsets (start time, duration, rain limit, solar threshold) | 0 | only for zones using the default settings; see 7b |
 | Duration | 30 min | required |
@@ -91,6 +91,7 @@ Two run-alone zones, 30 min each, start 07:00, end-by 07:30, protect on: first 0
 ## 7b. Default zone and reference zones
 - A zone with "Use reference zone settings" on takes its settings from its reference zone: the default zone unless "Take settings from" names another. Only a zone with settings of its own (option off) can be a reference; a zone that others follow cannot turn the option on (error naming them). A removed or no longer valid reference falls back to the default zone.
 - Changes apply at once to every zone that follows the zone they were made on.
+- "Run alone" is not taken from the reference zone: every zone has its own, also while it follows one. On a zone page it stays editable (and visible) with the option on.
 - Turning the option on keeps the zone's own settings; turning it off restores them. A zone that never had its own keeps a copy of the current ones.
 - A new zone with the option off starts with a copy of the default zone.
 - With a switch, the default zone also irrigates like any zone, using the default settings, with its own status, buttons and pause. Its pause affects only itself.

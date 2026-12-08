@@ -77,11 +77,12 @@ class ZoneSettings:
     pause_until: datetime | None = None
 
 
-# Settings a zone can take from the default zone. Pauses are always its own.
+# Settings a zone can take from its reference zone. Pauses and "run alone" are
+# always the zone's own.
 INHERITED = (
     "duration_min", "start_mode", "start_time", "offset_min", "use_end_by",
     "end_by", "end_next_day", "protect_duration", "spacing_mode",
-    "every_n_days", "solar_threshold", "max_days", "rain_limit", "run_alone",
+    "every_n_days", "solar_threshold", "max_days", "rain_limit",
 )
 
 

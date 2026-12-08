@@ -63,7 +63,7 @@
           },
           "data_description": {
             "switch": "El interruptor que riega esta zona mientras está encendido. Para varios interruptores, selecciona un grupo de interruptores (ver arriba).",
-            "use_default": "Activado: duración, inicio, fin, frecuencia, límite de lluvia y «Regar en solitario» vienen de {default_name} y siguen sus cambios. Después puedes añadir desfases para la hora de inicio, la duración, el límite de lluvia y el umbral solar. Desactivado: la zona empieza con una copia que puedes cambiar. Puedes alternarlo en cualquier momento. Una hora de inicio que ya ha pasado hoy empieza mañana."
+            "use_default": "Activado: duración, inicio, fin, frecuencia y límite de lluvia vienen de {default_name} y siguen sus cambios. Después puedes añadir desfases para la hora de inicio, la duración, el límite de lluvia y el umbral solar. Desactivado: la zona empieza con una copia que puedes cambiar. Puedes alternarlo en cualquier momento. Una hora de inicio que ya ha pasado hoy empieza mañana."
           }
         },
         "reconfigure": {

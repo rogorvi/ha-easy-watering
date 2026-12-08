@@ -177,7 +177,7 @@
     "help_general_notify": "**{notify}**: sends a notification when that happens, saying whether the switch is being turned back on.",
     "help_general_pause": "**{pause_all_until}** pauses every zone until that date and time. To end it early, set a time that has already passed. The pause of a single zone stays.",
     "help_last_days": "What happened on each day. Only the most important event of each day is shown, in the order below. Today stays grey until the day is over.",
-    "help_linked": "This zone takes its duration, start, end, frequency, rain limit and \"{run_alone}\" from {ref}. Add offsets below to adjust them, or turn the option off to give this zone its own settings. Choose the reference zone above.",
+    "help_linked": "This zone takes its duration, start, end, frequency and rain limit from {ref}. Add offsets below to adjust them, or turn the option off to give this zone its own settings. Choose the reference zone above.",
     "help_offsets": "Offsets are added to the values of the reference zone. 0 keeps them; a negative number lowers them or starts earlier.",
     "help_offsets_shown": "The rain limit and solar threshold offsets appear when the reference zone uses them.",
     "help_rain": "**Rain limit:** if the rain since the last irrigation reaches this when the next one is due, that one is skipped and the rain count starts again. 0 turns it off.",
