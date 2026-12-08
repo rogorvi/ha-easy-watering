@@ -80,3 +80,13 @@ def test_survives_a_restart():
     world.engine.zones.clear()
     world.engine.load(data, world.now)
     assert world.engine.zones["lawn"].state.day_log[DAY.isoformat()] == "watered"
+
+
+def test_a_short_run_by_hand_shows_nothing():
+    world = World("12:00")
+    zone = world.add("lawn")
+    world.flip("lawn", True)
+    world.run_to("12:05")  # 5 of 30 minutes
+    world.flip("lawn", False)
+    world.run_to("12:10")
+    assert DAY.isoformat() not in zone.state.day_log

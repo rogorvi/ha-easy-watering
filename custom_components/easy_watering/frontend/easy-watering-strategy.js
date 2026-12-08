@@ -156,19 +156,23 @@ const buttonRow = (columns, cards) => {
 
 const markdown = (content) => ({ type: "markdown", content, text_only: true });
 
+// The green of the integration's icon (brand/icon.png): the colour of the
+// dashboard's accents.
+const THEME_COLOR = "#44739E";
+
 // What a day of the history can show: icon, colour, and the text key.
 const DAYS = {
-  error: ["mdi:alert-circle-outline", "#f44336"],
-  watered: ["mdi:water-pump", "#2196f3"],
-  manual: ["mdi:hand-water", "#2196f3"],
-  user_skip: ["mdi:skip-next-circle-outline", "#2196f3"],
-  rain: ["mdi:weather-pouring", "#2196f3"],
-  waiting_sun: ["mdi:sun-clock-outline", "#ffc107"],
-  waiting_days: ["mdi:calendar-clock", "#2196f3"],
-  paused: ["mdi:pause-circle-outline", "#9e9e9e"],
-  none: ["mdi:circle-small", "#9e9e9e"],
+  error: ["mdi:alert-circle-outline", "#9e4444"],
+  watered: ["mdi:water-pump", THEME_COLOR],
+  manual: ["mdi:hand-water", THEME_COLOR],
+  user_skip: ["mdi:skip-next-circle-outline", THEME_COLOR],
+  rain: ["mdi:weather-pouring", THEME_COLOR],
+  waiting_sun: ["mdi:sun-clock-outline", THEME_COLOR],
+  waiting_days: ["mdi:calendar-clock", THEME_COLOR],
+  paused: ["mdi:pause-circle-outline", "#9c9d43"],
+  none: ["mdi:circle-small", "#707070"],
 };
-const TODAY_COLOR = "#9e9e9e";
+const TODAY_COLOR = "#707070";
 
 // Short names of the weekdays, Monday first.
 const weekdayNames = () => {
@@ -245,6 +249,7 @@ const switchTile = (zone) =>
     type: "tile",
     entity: zone.switch,
     icon_tap_action: { action: "none" },
+    color: THEME_COLOR,
     grid_options: { columns: 12 },
   };
 

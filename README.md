@@ -38,32 +38,16 @@ water again, and whether the rain has done the job.
 
 ## Screenshots
 
-### Dashboard overview
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" width="300">
-</div>
-
-### Area configuration
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" width="300">
-</div>
-
-### Solar and rain helpers
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" width="300">
-</div>
-
-### Integration setup
-
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" width="300">
-</div>
+<p>
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-main-with_explanations.png" alt="Overview page with explanations" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/02-Dashboard-main-without_explanations.png" alt="Overview page without explanations" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/06-Dashboard-area-with_explanations.png" alt="A zone's page" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/08-Dashboard-area-with_explanations.png" alt="Offsets from the Default zone" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-def_area-with_explanations.png" alt="The Default zone's page" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" alt="Solar energy history" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" alt="Rain history" width="240">
+<img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/11-Integration-main.png" alt="The integration page" width="240">
+</p>
 
 ## Before you rely on it
 
@@ -312,12 +296,12 @@ strongest is shown, in this order:
 | --- | --- |
 | red alert circle | error |
 | blue water pump | irrigated by schedule |
-| blue hand and water | irrigated by hand (Run now, or the switch turned on) |
+| blue hand and water | irrigated by hand (Run now, or the switch turned on) for at least half of the duration |
 | blue skip arrow | skipped by you |
 | blue pouring rain | rain limit reached: counted as an irrigation day |
-| yellow sun clock | waiting for enough sunshine |
+| blue sun clock | waiting for enough sunshine |
 | blue calendar clock | waiting for the next irrigation day |
-| grey pause circle | paused |
+| yellow pause circle | paused |
 | small grey dot | nothing was due |
 
 The history starts when you update to this version and keeps 10 days. It comes

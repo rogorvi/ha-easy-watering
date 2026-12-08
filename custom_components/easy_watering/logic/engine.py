@@ -398,15 +398,17 @@ class Engine:
             state.last_delivered_s = run.delivered_s
             state.last_target_s = run.target_s
             state.last_end_reason = reason
-            if run.delivered_s >= run.target_s * COUNTED_FRACTION - TOLERANCE_S:
+            counted = run.delivered_s >= run.target_s * COUNTED_FRACTION - TOLERANCE_S
+            if counted:
                 state.last_counted_day = max(run.day, state.last_counted_day or run.day)
                 state.last_finished_at = ended
                 state.cycle_start = max(ended, state.cycle_start or ended)
                 state.last_irrigated_day = max(run.day, state.last_irrigated_day or run.day)
-        if run.delivered_s > 0:
-            day = self.local_day(run.last_water_at or now)
-            scheduled = run.kind == RunKind.SCHEDULED
-            self._log(zone, day, "watered" if scheduled else "manual")
+            # A run by hand that was too short to count shows nothing.
+            if run.kind == RunKind.SCHEDULED or counted:
+                day = self.local_day(ended)
+                scheduled = run.kind == RunKind.SCHEDULED
+                self._log(zone, day, "watered" if scheduled else "manual")
         if run.kind == RunKind.SCHEDULED:
             state.handled[run.day.isoformat()] = reason
 
