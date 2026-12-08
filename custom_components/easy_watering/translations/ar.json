@@ -233,6 +233,11 @@
         "name": "إيقاف مؤقت حتى"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "تخطي التالي مفعّل"
+      }
+    },
     "button": {
       "run_now": {
         "name": "ري الآن"

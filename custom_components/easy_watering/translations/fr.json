@@ -233,6 +233,11 @@
         "name": "Suspendre jusqu'au"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "Sauter actif"
+      }
+    },
     "button": {
       "run_now": {
         "name": "Arroser"

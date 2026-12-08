@@ -233,6 +233,11 @@
         "name": "Pausa fins a"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "Salta activat"
+      }
+    },
     "button": {
       "run_now": {
         "name": "Rega ara"

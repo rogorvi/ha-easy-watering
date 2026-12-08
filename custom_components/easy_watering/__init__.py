@@ -90,7 +90,7 @@ def _async_remove_unused_entities(
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         # Its settings are numbers, selects, switches and times: those stay.
         if entity.unique_id.startswith(prefix) and entity.domain in (
-            "button", "datetime", "sensor",
+            "binary_sensor", "button", "datetime", "sensor",
         ):
             registry.async_remove(entity.entity_id)
 

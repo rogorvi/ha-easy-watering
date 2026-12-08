@@ -35,6 +35,7 @@ TEXTS_URL = "/easy_watering_static/i18n"  # also used by the dashboard script
 STORAGE_VERSION = 1
 
 PLATFORMS = [
+    Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.DATETIME,
     Platform.NUMBER,

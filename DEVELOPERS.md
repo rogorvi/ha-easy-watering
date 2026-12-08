@@ -51,7 +51,7 @@ custom_components/easy_watering/
   config_flow.py       the setup screen, reconfigure, and the zone subentry flow
   controller.py        one per config entry: owns the Engine, timers, storage, notifications
   entity.py            base entity classes, SettingEntity, add_zone_entities()
-  sensor.py number.py select.py switch.py time.py datetime.py button.py
+  sensor.py number.py select.py switch.py time.py datetime.py button.py binary_sensor.py
                        the entity platforms; thin wrappers around the controller/engine
   weather.py           Open-Meteo and sensor providers that fill the rain/sunshine history
   history.py           exports the history as Home Assistant statistics (for the charts)

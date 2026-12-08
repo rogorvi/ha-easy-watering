@@ -107,30 +107,16 @@ const entities = (title, rows) => ({
   entities: rows.filter(Boolean),
 });
 
-const heading = (text, path) => ({
+const heading = (text, path, badges) => ({
   type: "heading",
   heading: text,
   ...(path
     ? { tap_action: { action: "navigate", navigation_path: path } }
     : {}),
+  ...(badges?.length ? { badges } : {}),
 });
 
 const ICON_HEIGHT = "28px";
-
-const button = (entity, name, icon) =>
-  entity && {
-    type: "button",
-    entity,
-    name,
-    icon,
-    icon_height: ICON_HEIGHT,
-    show_state: false,
-    tap_action: {
-      action: "perform-action",
-      perform_action: "button.press",
-      target: { entity_id: entity },
-    },
-  };
 
 const link = (name, icon, path) => ({
   type: "button",
@@ -139,20 +125,6 @@ const link = (name, icon, path) => ({
   icon_height: ICON_HEIGHT,
   tap_action: { action: "navigate", navigation_path: path },
 });
-
-// Small buttons side by side, across the width of a section.
-const buttonRow = (columns, cards) => {
-  const shown = cards.filter(Boolean);
-  return shown.length
-    ? {
-        type: "grid",
-        columns,
-        square: false,
-        cards: shown,
-        grid_options: { columns: 12 },
-      }
-    : null;
-};
 
 const markdown = (content) => ({ type: "markdown", content, text_only: true });
 
@@ -243,23 +215,81 @@ const toggleCard = () =>
 const statusText = (ids) =>
   ids.status_text && markdown(`{{ states('${ids.status_text}') }}`);
 
-// State of the irrigation switch. The icon does not toggle it by accident.
-const switchTile = (zone) =>
-  zone.switch && {
-    type: "tile",
-    entity: zone.switch,
-    icon_tap_action: { action: "none" },
-    color: THEME_COLOR,
-    grid_options: { columns: 12 },
+// The same three actions as small round icons on the right of a heading, to
+// save a row of big buttons. The pages of a zone keep the labelled buttons.
+const actionBadge = (entity, icon, color) =>
+  entity && {
+    type: "button",
+    icon,
+    color,
+    tap_action: {
+      action: "perform-action",
+      perform_action: "button.press",
+      target: { entity_id: entity },
+    },
   };
 
-// The buttons of a zone in one row.
-const buttons = (ids) =>
-  buttonRow(3, [
-    button(ids.run_now, t("button_run_now"), "mdi:play"),
-    button(ids.stop, t("button_stop"), "mdi:stop"),
-    button(ids.skip_next, t("button_skip_next"), "mdi:skip-next"),
-  ]);
+const AMBER = "#FFA000";
+
+// Badges at the top of a zone page: the actions, the pause and the
+// explanations toggle. Skip next has a grey and an amber twin; only the one
+// that fits the state of "Skip next active" is shown.
+const pageBadges = (ids) => {
+  const press = (entity) => ({
+    action: "perform-action",
+    perform_action: "button.press",
+    target: { entity_id: entity },
+  });
+  const badge = (entity, name, icon, color, extra = {}) =>
+    entity && {
+      type: "entity",
+      entity,
+      name,
+      icon,
+      color,
+      show_name: true,
+      show_state: false,
+      ...extra,
+    };
+  const action = (entity, name, icon, color, extra) =>
+    badge(entity, name, icon, color, { tap_action: press(entity), ...extra });
+  const skipName = t("button_skip_next");
+  const on = (state) => ({
+    visibility: [
+      { condition: "state", entity: ids.skip_next_active, state },
+    ],
+  });
+  return [
+    action(ids.run_now, t("button_run_now"), "mdi:play", THEME_COLOR),
+    action(ids.stop, t("button_stop"), "mdi:stop", DAYS.error[1]),
+    ids.skip_next_active
+      ? action(ids.skip_next, skipName, "mdi:skip-next", "#707070", on("off"))
+      : action(ids.skip_next, skipName, "mdi:skip-next", "#707070"),
+    ids.skip_next_active &&
+      action(ids.skip_next, skipName, "mdi:skip-next", AMBER, on("on")),
+    badge(
+      ids.pause_until,
+      t("row_pause_until"),
+      "mdi:pause-circle-outline",
+      "#707070",
+      { show_state: true, tap_action: { action: "more-info" } },
+    ),
+    badge(
+      explainToggle,
+      t("show_explanations"),
+      "mdi:help-circle-outline",
+      THEME_COLOR,
+      { tap_action: { action: "toggle" } },
+    ),
+  ].filter(Boolean);
+};
+
+const actionBadges = (ids) =>
+  [
+    actionBadge(ids.run_now, "mdi:play", THEME_COLOR),
+    actionBadge(ids.stop, "mdi:stop", DAYS.error[1]),
+    actionBadge(ids.skip_next, "mdi:skip-next", "#707070"),
+  ].filter(Boolean);
 
 // Explanations. Those with conditions are templates, so only what applies is
 // shown. Names of buttons and settings come from the same texts as their labels.
@@ -466,14 +496,6 @@ function historyPages(hass, controller, base, help) {
           ],
           [
             chart(t("per_day"), "day", 30),
-            // The graph shown when opening the sensor itself.
-            data.source_entity && {
-              type: "history-graph",
-              title: t("sensor_readings"),
-              entities: [{ entity: data.source_entity }],
-              hours_to_show: 720,
-              grid_options: { columns: "full" },
-            },
           ],
         ].map((cards) => ({ type: "grid", cards: cards.filter(Boolean) })),
       },
@@ -550,10 +572,9 @@ function overview(controller, zones, defaultZone, defaultName, base, help) {
   const sections = irrigating.map((zone) => ({
     type: "grid",
     cards: [
-      heading(zone.name, `${base}/${zone.path}`),
+      heading(zone.name, `${base}/${zone.path}`, actionBadges(zone.ids)),
       statusText(zone.ids),
       lastDays(zone.ids),
-      buttons(zone.ids),
     ].filter(Boolean),
   }));
   if (!irrigating.length) {
@@ -578,7 +599,6 @@ function defaultView(ids, defaultZone, defaultName, zones, history, help) {
     type: "grid",
     cards: [
       heading(defaultName),
-      toggleCard(),
       help(
         markdown(
           [
@@ -599,6 +619,7 @@ function defaultView(ids, defaultZone, defaultName, zones, history, help) {
     title: defaultName,
     path: "default",
     type: "sections",
+    badges: pageBadges(defaultZone ? ids : {}),
     sections: [
       intro,
       ...(defaultZone
@@ -615,7 +636,9 @@ function statusCards(zone, help) {
   return [
     heading(t("heading_status")),
     statusText(i),
-    switchTile(zone),
+    lastDays(i),
+    help(lastDaysHelp()),
+    help(markdown(buttonHelp())),
     entities(undefined, [
       row(i.status, t("row_status")),
       row(i.next_start, t("row_next_start")),
@@ -631,11 +654,6 @@ function statusCards(zone, help) {
         row: row(i.solar_since, t("row_solar_since")),
       },
     ]),
-    lastDays(i),
-    help(lastDaysHelp()),
-    buttons(i),
-    entities(undefined, [row(i.pause_until, t("row_pause_until"))]),
-    help(markdown(buttonHelp())),
   ].filter(Boolean);
 }
 
@@ -680,8 +698,9 @@ function zoneView(zone, defaultName, base, history, help, allZones) {
     title: zone.name,
     path: zone.path,
     type: "sections",
+    badges: pageBadges(i),
     sections: [
-      ...[[toggleCard(), ...statusCards(zone, help)], source].map((cards) => ({
+      ...[statusCards(zone, help), source].map((cards) => ({
         type: "grid",
         cards: cards.filter(Boolean),
       })),

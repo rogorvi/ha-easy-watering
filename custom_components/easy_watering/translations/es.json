@@ -233,6 +233,11 @@
         "name": "Pausar hasta"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "Saltar activo"
+      }
+    },
     "button": {
       "run_now": {
         "name": "Regar ya"

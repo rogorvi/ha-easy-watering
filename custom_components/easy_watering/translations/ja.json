@@ -233,6 +233,11 @@
         "name": "一時停止する期限"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "次回スキップ有効"
+      }
+    },
     "button": {
       "run_now": {
         "name": "今すぐ実行"

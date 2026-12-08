@@ -38,6 +38,14 @@
         "default": "mdi:calendar-week"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "default": "mdi:skip-next-outline",
+        "state": {
+          "on": "mdi:skip-next"
+        }
+      }
+    },
     "button": {
       "run_now": {
         "default": "mdi:play"

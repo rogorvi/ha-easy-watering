@@ -233,6 +233,11 @@
         "name": "暂停至"
       }
     },
+    "binary_sensor": {
+      "skip_next_active": {
+        "name": "跳过下次已开启"
+      }
+    },
     "button": {
       "run_now": {
         "name": "立即浇水"
