@@ -37,35 +37,43 @@ water again, and whether the rain has done the job.
   sensors.
 
 ## Screenshots
-
 ### Dashboard overview
 
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" width="300">
-</div>
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/01-Dashboard-overview.png" alt="Dashboard overview with all zones, their status and the last days" width="240"></td>
+  </tr>
+</table>
 
 ### Area configuration
 
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/06-Dashboard-area_config.png" width="300">
-</div>
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/03-Dashboard-area_config.png" alt="A zone's page with its status and last days" width="240"></td>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/04-Dashboard-area_config.png" alt="Zone settings: when to irrigate and how often" width="240"></td>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/05-Dashboard-area_config.png" alt="Zone settings: rain limit and water pressure" width="240"></td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/06-Dashboard-area_config.png" alt="A zone using another zone's settings, with offsets" width="240"></td>
+  </tr>
+</table>
 
-### Solar and rain helpers
+### Solar and rain history
 
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" width="300">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" width="300">
-</div>
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/09-Dashboard-solar_helper.png" alt="Solar energy history, per day for the last 30 days" width="240"></td>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/10-Dashboard-rain_helper.png" alt="Rain history, per day for the last 30 days" width="240"></td>
+  </tr>
+</table>
 
 ### Integration setup
 
-<div style="display: flex; overflow-x: auto; gap: 16px; padding: 12px 0;">
-  <img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" width="300">
-</div>
-
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/rogorvi/ha-easy-watering/main/screenshots/12-Integration-setup.png" alt="Integration setup form with the optional sensors and switch" width="240"></td>
+  </tr>
+</table>
 
 ## Before you rely on it
 
